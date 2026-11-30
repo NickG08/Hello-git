@@ -19,13 +19,13 @@ import json
 import logging
 import os
 import tempfile
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from kzbonds import analysis, config, db, ratings
+from kzbonds import analysis, config, coupons, db, ratings
 
 logger = logging.getLogger("kzbonds.site")
 
@@ -73,8 +73,14 @@ SITE_COLUMNS = [
     "rating_score",
     "rating_letter",
     "rating_only_old",
+    # From kzbonds.coupons (KASE and AIX coupon schedules, KASE payment reports).
+    "coupons",
+    "coupon_per",
+    "coupon_source",
 ]
-_RATING_COLUMNS = SITE_COLUMNS[SITE_COLUMNS.index("ratings") :]
+_RATING_COLUMNS = SITE_COLUMNS[SITE_COLUMNS.index("ratings") : SITE_COLUMNS.index("coupons")]
+_COUPON_COLUMNS = SITE_COLUMNS[SITE_COLUMNS.index("coupons") :]
+_ADDED_COLUMNS = _RATING_COLUMNS + _COUPON_COLUMNS
 
 _DATE_COLUMNS = ("maturity_date", "last_trade_date")
 _HEAD_END = "</style>\n"
@@ -128,11 +134,13 @@ _METRIKA_BODY = (
 )
 
 
-def snapshot_records(df: pd.DataFrame) -> list[dict]:
-    """Rows of one run as plain values the page's script can read."""
+def snapshot_records(df: pd.DataFrame, today: date | None = None) -> list[dict]:
+    """Rows of one run as plain values the page's script can read.
+
+    `today` decides which coupons are past and which are coming (tests pass it)."""
     out = pd.DataFrame(index=df.index)
     for col in SITE_COLUMNS:
-        if col in _RATING_COLUMNS:
+        if col in _ADDED_COLUMNS:
             continue
         out[col] = df[col] if col in df.columns else None
 
@@ -146,12 +154,15 @@ def snapshot_records(df: pd.DataFrame) -> list[dict]:
     stamp = _snapshot_time(df) if "fetched_at" in df.columns else None
     as_of = stamp.date() if stamp is not None else datetime.now(UTC).date()
     by_issuer = ratings.load()
+    kase_coupons, aix_coupons = coupons.load_inputs()
+    today = today or datetime.now(ZoneInfo(config.SCHEDULE_TZ)).date()
     for record in records:
         record["is_perpetual"] = bool(record["is_perpetual"])
         info = ratings.for_bond(
             record["exchange"] or "", record["issuer"] or "", record["ticker"] or "", as_of, by_issuer
         )
         record.update({col: info[col] for col in _RATING_COLUMNS})
+        record.update(coupons.for_bond(record, today, kase_coupons, aix_coupons))
     return [{col: r[col] for col in SITE_COLUMNS} for r in records]
 
 

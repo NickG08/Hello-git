@@ -178,6 +178,19 @@
   .ts-ratings .st-ok{ color:var(--good); } .ts-ratings .st-old{ color:var(--warn); } .ts-ratings .st-wd{ color:var(--crit); } .ts-ratings .st-exp{ color:var(--neutral); }
   .ts-ratings .rule{ font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.45; }
   .ts-ratings a{ color:var(--accent); }
+  .ts-coupons{ grid-column:1/-1; min-width:0; overflow-x:auto; padding:10px 16px 6px; border-top:1px solid var(--line); }
+  .ts-coupons table{ min-width:0; width:auto; font-size:12px; }
+  .ts-coupons th{ position:static; background:none; cursor:default; padding:4px 16px 4px 0; font-size:10px; }
+  .ts-coupons th.num, .ts-coupons td.num{ text-align:right; }
+  .ts-coupons td{ padding:4px 16px 4px 0; border-bottom:1px solid var(--line); white-space:nowrap; }
+  .ts-coupons td.num{ font-family:'JetBrains Mono',monospace; }
+  .ts-coupons tr.fut td{ color:var(--muted); }
+  .ts-coupons tr.split td{ border-top:2px solid var(--line-strong); }
+  .ts-coupons .c-paid{ color:var(--good); } .ts-coupons .c-sched{ color:var(--neutral); } .ts-coupons .c-miss{ color:var(--crit); font-weight:600; } .ts-coupons .c-up{ color:var(--muted); }
+  .ts-coupons a{ color:var(--accent); }
+  .ts-coupons .rule{ font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.45; }
+  @media (max-width:640px){ .ts-coupons th, .ts-coupons td{ padding-right:10px; } .ts-coupons table{ font-size:11.5px; } .ts-coupons .pd{ display:block; font-size:10.5px; } .ts-coupons{ padding-left:12px; padding-right:12px; } .ts-coupons .lg{ display:none; } }
+  .ts-coupons .more{ font:inherit; font-size:12px; color:var(--accent); background:none; border:none; padding:6px 0 0; cursor:pointer; text-decoration:underline; }
   .ts-rlist{ display:none; }
   .ts-rlist .ri{ padding:6px 0; border-bottom:1px solid var(--line); font-size:12px; line-height:1.45; }
   .ts-rlist .ri.dim{ color:var(--faint); }
@@ -449,6 +462,38 @@ function ratingsBlock(b){
   const sum = b.rating_letter ? `Для сортировки: <b>${b.rating_letter}</b>${b.rating_only_old?' (по старым рейтингам)':''}. ` : '';
   return `<div class="ts-ratings"><div class="ts-glabel">Кредитные рейтинги</div><table><thead><tr><th>Агентство</th><th>Рейтинг</th><th>Нац. шкала</th><th>Чей</th><th>Прогноз</th><th>Дата решения</th><th>Статус</th><th>Источник</th></tr></thead><tbody>${tr}</tbody></table><div class="ts-rlist">${li}</div><div class="rule">${sum}Правило: средний из трёх рейтингов, из двух — нижний; рейтинг выпуска важнее рейтинга эмитента; старые (не подтверждались более 15 месяцев), отозванные и ожидаемые в расчёт не идут, старые — только если других нет.</div></div>`;
 }
+const C_CLS = {'выплачен':'c-paid','по графику':'c-sched','не выплачен':'c-miss','предстоит':'c-up'};
+let couponsAll = false;
+function couponsBlock(b){
+  const head = '<div class="ts-glabel">Купонные выплаты</div>';
+  const all = b.coupons || [];
+  if((b.bond_kind||'')==='Дисконтная') return `<div class="ts-coupons">${head}<div class="rule">Дисконтная облигация: купонов нет, доход — разница между ценой покупки и номиналом.</div></div>`;
+  if(!all.length) return `<div class="ts-coupons">${head}<div class="rule">${b.exchange==='KASE'?'KASE не публикует график выплат по этой бумаге, сообщений о выплатах тоже нет.':'AIX не публикует график выплат по этой бумаге.'}</div></div>`;
+  const today = all.findIndex(c => c[3]==='предстоит');
+  const nPast = today<0 ? all.length : today;
+  const shown = couponsAll ? all : all.slice(Math.max(0, nPast-3), nPast+2);
+  const cap = (b.bond_kind||'').includes('капитализ');
+  const floating = (b.bond_kind||'').includes('плавающ');
+  const tr = shown.map((c,i) => {
+    const prev = shown[i-1];
+    const split = prev && prev[3]!=='предстоит' && c[3]==='предстоит';
+    const st = c[3]==='выплачен'
+      ? `<a class="c-paid" href="https://kase.kz/ru/information/news/show/${c[5]}/" target="_blank" rel="noopener" title="Сообщение KASE: выплачено ${fmtRDate(c[4])}${c[6]?', всего по выпуску '+c[6]:''}">выплачен${c[4]?`<span class="pd"> ${fmtRDate(c[4])}</span>`:''}</a>`
+      : c[3]==='не выплачен' && c[5] ? `<a class="c-miss" href="https://kase.kz/ru/information/news/show/${c[5]}/" target="_blank" rel="noopener">не выплачен</a>`
+      : `<span class="${C_CLS[c[3]]||''}">${c[3]}</span>`;
+    const rate = c[1]===null ? (floating && c[3]==='предстоит' ? 'определится' : '—') : fmt(c[1], Math.round(c[1]*1000)%10 ? 3 : 2);
+    const amt = cap ? 'капитализируется' : fmt(c[2]);
+    return `<tr class="${c[3]==='предстоит'?'fut':''}${split?' split':''}"><td>${fmtRDate(c[0])}</td><td class="num">${rate}</td><td class="num">${amt}</td><td>${st}</td></tr>`;
+  }).join('');
+  const past = all.slice(0, nPast), paid = past.filter(c=>c[3]==='выплачен').length, miss = past.filter(c=>c[3]==='не выплачен').length;
+  let note = '';
+  if(b.exchange==='KASE') note = past.length ? `Подтверждено сообщениями эмитента на KASE: <b>${paid} из ${past.length}</b> прошедших выплат${miss?`, не выплачено: <b class="c-miss">${miss}</b>`:''}. «По графику» — дата прошла, сообщения о выплате на KASE нет (у еврооблигаций и иностранных бумаг такие сообщения публикуют не всегда).` : '';
+  else note = 'AIX не публикует подтверждений выплат: прошедшие даты показаны «по графику».';
+  if(b.coupon_source==='news') note = 'KASE не публикует график по этой бумаге; показаны выплаты из сообщений эмитента на KASE.';
+  const more = all.length > shown.length || couponsAll ? `<button class="more" onclick="event.stopPropagation(); couponsAll=!couponsAll; placeCard(false)">${couponsAll ? 'Свернуть' : 'Весь график ('+all.length+')'}</button>` : '';
+  const per = `Сумма, ${b.face_currency||''}`;
+  return `<div class="ts-coupons">${head}<table><thead><tr><th>Дата<span class="lg"> выплаты</span></th><th class="num">Ставка<span class="lg">, %</span></th><th class="num">${per}</th><th>Статус</th></tr></thead><tbody>${tr}</tbody></table>${more}<div class="rule">${note} Сумма — на ${b.coupon_per||'облигацию'}, наш расчёт по ставке и номиналу; биржи её на одну облигацию не публикуют.</div></div>`;
+}
 function tsRow(k,v){ return `<div class="ts-row"><span class="k">${k}</span><span class="v">${v}</span></div>`; }
 const YTM_MAX_DEAL_AGE_DAYS = 30;
 const YTM_MIN_DAYS_TO_MATURITY = 30;  // config.YTM_MIN_DAYS_TO_MATURITY
@@ -484,7 +529,7 @@ function cardHtml(b){
       <div class="ts-group"><div class="ts-glabel">Купон</div>${tsRow('Ставка, %', fmt(b.coupon_rate))}${tsRow('Частота', b.coupon_freq||'—')}${tsRow('Базис', b.day_count_basis||'—')}</div>
       <div class="ts-group"><div class="ts-glabel">Срочность</div>${tsRow('Погашение', maturityText(b))}${tsRow('Дней (DTM)', b.days_to_maturity===null?'—':Math.round(b.days_to_maturity))}</div>
       <div class="ts-group"><div class="ts-glabel">Доходность / риск</div>${tsRow('YTM', fmt(b.ytm))}${tsRow('Дюр. Маколея', fmt(b.macaulay_duration))}${tsRow('Мод. дюрация', fmt(b.modified_duration))}${tsRow('Объём выпуска', b.issue_volume===null?'—':fmtInt(b.issue_volume))}</div>
-    ${ratingsBlock(b)}${b.maturity_note ? `<div class="ts-note"><b class="est">*</b> ${b.maturity_note}</div>` : ''}${ytmNote(b)}${b.data_note ? `<div class="ts-note"><b>Примечание:</b> ${b.data_note}</div>` : ''}
+    ${couponsBlock(b)}${ratingsBlock(b)}${b.maturity_note ? `<div class="ts-note"><b class="est">*</b> ${b.maturity_note}</div>` : ''}${ytmNote(b)}${b.data_note ? `<div class="ts-note"><b>Примечание:</b> ${b.data_note}</div>` : ''}
     </div>`;
 }
 function placeCard(scroll){
@@ -511,6 +556,7 @@ function selectBond(ticker, keepOpen, source){
   const wasOpen = state.selected === ticker;
   const query = state.search.trim().slice(0, 60);
   commitSearch(); commitCombo();
+  if (state.selected !== ticker) couponsAll = false;
   state.selected = (state.selected===ticker && !keepOpen) ? null : ticker;
   placeCard(true);
   if (state.selected !== ticker || wasOpen) return;

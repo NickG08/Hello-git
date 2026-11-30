@@ -12,7 +12,7 @@ import logging
 
 import pandas as pd
 
-from kzbonds import analysis, db, normalize
+from kzbonds import analysis, coupons, db, normalize
 from kzbonds.sources import aix, kase
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -45,6 +45,8 @@ async def run_async() -> dict:
         return {"run_id": None, "n_bonds": 0}
 
     run_id = db.save_snapshot(unified)
+    # Coupon schedules and payment reports for the bond card (cached; a failure keeps the old data).
+    await asyncio.to_thread(coupons.refresh, unified.loc[unified["exchange"] == "KASE", "ticker"].tolist())
     note = analysis.generate_and_save(unified)
     logger.info("Snapshot %s saved (%d bonds). Note regenerated.", run_id, len(unified))
 
