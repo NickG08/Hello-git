@@ -180,6 +180,15 @@
   .ts-ratings .st-ok{ color:var(--good); } .ts-ratings .st-old{ color:var(--warn); } .ts-ratings .st-wd{ color:var(--crit); } .ts-ratings .st-exp{ color:var(--neutral); }
   .ts-ratings .rule{ font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.45; }
   .ts-ratings a{ color:var(--accent); }
+  .ts-ratings td.rnote{ white-space:normal; }
+  /* Coupons and ratings side by side on a wide screen, one under the other otherwise. */
+  .ts-pair{ grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr); }
+  .ts-pair > .ts-coupons, .ts-pair > .ts-ratings{ grid-column:auto; min-width:0; }
+  .ts-pair > .ts-ratings{ overflow-x:auto; }
+  @media (min-width:1100px){
+    .ts-pair{ grid-template-columns:fit-content(520px) minmax(0,1fr); }
+    .ts-pair > .ts-ratings{ border-left:1px solid var(--line); }
+  }
   .ts-coupons{ grid-column:1/-1; min-width:0; overflow-x:auto; padding:10px 16px 6px; border-top:1px solid var(--line); }
   .ts-coupons table{ min-width:0; width:auto; font-size:12px; }
   .ts-coupons th{ position:static; background:none; cursor:default; padding:4px 16px 4px 0; font-size:10px; }
@@ -460,7 +469,7 @@ function ratingsBlock(b){
   const rows = b.ratings || [];
   if(!rows.length) return `<div class="ts-ratings"><div class="ts-glabel">Кредитные рейтинги</div><div class="rule">Рейтингов S&amp;P, Moody’s и Fitch у эмитента и выпуска не нашли.</div></div>`;
   const host = u => { try { const h = new URL(u).hostname.replace(/^www\./,''); return h.endsWith('onk2.com') ? 'документ AIX' : h; } catch(e){ return 'источник'; } };
-  const tr = rows.map(r => `<tr class="${r.state==='действующий'?'':'dim'}"><td>${r.agency}</td><td class="rv">${r.rating||'—'}</td><td>${r.national||'—'}</td><td>${r.scope}</td><td>${r.outlook||'—'}</td><td>${fmtRDate(r.date)}</td><td class="${STATE_CLS[r.state]||''}">${r.state}</td><td>${r.source?`<a href="${r.source}" target="_blank" rel="noopener">${host(r.source)}</a>`:'—'}</td></tr>${r.note?`<tr class="dim"><td></td><td colspan="7">${r.note}</td></tr>`:''}`).join('');
+  const tr = rows.map(r => `<tr class="${r.state==='действующий'?'':'dim'}"><td>${r.agency}</td><td class="rv">${r.rating||'—'}</td><td>${r.national||'—'}</td><td>${r.scope}</td><td>${r.outlook||'—'}</td><td>${fmtRDate(r.date)}</td><td class="${STATE_CLS[r.state]||''}">${r.state}</td><td>${r.source?`<a href="${r.source}" target="_blank" rel="noopener">${host(r.source)}</a>`:'—'}</td></tr>${r.note?`<tr class="dim"><td></td><td class="rnote" colspan="7">${r.note}</td></tr>`:''}`).join('');
   const li = rows.map(r => `<div class="ri${r.state==='действующий'?'':' dim'}">${r.agency} <b>${r.rating||'—'}</b>${r.national?` · ${r.national}`:''} · ${r.scope} · ${r.outlook||'прогноз —'} · ${fmtRDate(r.date)} · <span class="${STATE_CLS[r.state]||''}">${r.state}</span>${r.source?` · <a href="${r.source}" target="_blank" rel="noopener">${host(r.source)}</a>`:''}${r.note?`<br>${r.note}`:''}</div>`).join('');
   const sum = b.rating_letter ? `Для сортировки: <b>${b.rating_letter}</b>${b.rating_only_old?' (по старым рейтингам)':''}. ` : '';
   return `<div class="ts-ratings"><div class="ts-glabel">Кредитные рейтинги</div><table><thead><tr><th>Агентство</th><th>Рейтинг</th><th>Нац. шкала</th><th>Чей</th><th>Прогноз</th><th>Дата решения</th><th>Статус</th><th>Источник</th></tr></thead><tbody>${tr}</tbody></table><div class="ts-rlist">${li}</div><div class="rule">${sum}Правило: средний из трёх рейтингов, из двух — нижний; рейтинг выпуска важнее рейтинга эмитента; старые (не подтверждались более 15 месяцев), отозванные и ожидаемые в расчёт не идут, старые — только если других нет.</div></div>`;
@@ -532,7 +541,7 @@ function cardHtml(b){
       <div class="ts-group"><div class="ts-glabel">Купон</div>${tsRow('Ставка, %', fmt(b.coupon_rate))}${tsRow('Частота', b.coupon_freq||'—')}${tsRow('Базис', b.day_count_basis||'—')}</div>
       <div class="ts-group"><div class="ts-glabel">Срочность</div>${tsRow('Погашение', maturityText(b))}${tsRow('Дней (DTM)', b.days_to_maturity===null?'—':Math.round(b.days_to_maturity))}</div>
       <div class="ts-group"><div class="ts-glabel">Доходность / риск</div>${tsRow('YTM', fmt(b.ytm))}${tsRow('Дюр. Маколея', fmt(b.macaulay_duration))}${tsRow('Мод. дюрация', fmt(b.modified_duration))}${tsRow('Объём выпуска', b.issue_volume===null?'—':fmtInt(b.issue_volume))}</div>
-    ${couponsBlock(b)}${ratingsBlock(b)}${b.maturity_note ? `<div class="ts-note"><b class="est">*</b> ${b.maturity_note}</div>` : ''}${ytmNote(b)}${b.data_note ? `<div class="ts-note"><b>Примечание:</b> ${b.data_note}</div>` : ''}
+    <div class="ts-pair">${couponsBlock(b)}${ratingsBlock(b)}</div>${b.maturity_note ? `<div class="ts-note"><b class="est">*</b> ${b.maturity_note}</div>` : ''}${ytmNote(b)}${b.data_note ? `<div class="ts-note"><b>Примечание:</b> ${b.data_note}</div>` : ''}
     </div>`;
 }
 function placeCard(scroll){
