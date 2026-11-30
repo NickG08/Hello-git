@@ -73,6 +73,7 @@ SITE_COLUMNS = [
     "rating_score",
     "rating_letter",
     "rating_only_old",
+    "rating_why",
     # From kzbonds.coupons (KASE and AIX coupon schedules, KASE payment reports).
     "coupons",
     "coupon_per",

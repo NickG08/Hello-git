@@ -96,6 +96,41 @@ def composite(points: list[int]) -> int | None:
     return ordered[len(ordered) // 2] if len(ordered) % 2 else ordered[len(ordered) // 2 - 1]
 
 
+def _ddmmyyyy(day: str | None) -> str:
+    parts = (day or "").split("-")
+    return ".".join(reversed(parts)) if day else "дата не найдена"
+
+
+def _named(c: dict) -> str:
+    """ "Moody's Baa2 ≈ BBB": Moody's ratings get their S&P/Fitch equivalent."""
+    text = f"{c['agency']} {c['rating']}"
+    points = score(c["rating"])
+    if c["agency"] == "Moody's" and points:
+        text += f" ≈ {letter(points)}"
+    return text
+
+
+def why(cell: list[dict], points: int | None) -> str:
+    """Why the bond sorts where it does, in words, from its own ratings."""
+    if not points:
+        return "Действующих рейтингов нет: при сортировке по рейтингу бумага идёт в конце."
+    current = [c for c in cell if c["state"] == "действующий"]
+    used = current or cell
+    old = not current
+    dropped = [c for c in cell if c not in used]
+    if len(used) == 1:
+        how = "единственный " + ("действующий " if dropped else "") + "рейтинг" + (", старый" if old else "")
+        listed = _named(used[0]) + (f" от {_ddmmyyyy(used[0]['date'])}" if old else "")
+    else:
+        how = ("нижний из двух" if len(used) == 2 else "средний из трёх") + (" старых" if old else "")
+        how += " действующих" if dropped else ""
+        listed = ", ".join(_named(c) for c in used)
+    text = f"В сортировке: {letter(points)} — {how} ({listed})."
+    if dropped:
+        text += " Старые не учитываются: " + ", ".join(_named(c) for c in dropped) + "."
+    return text
+
+
 def _months_before(day: date, months: int) -> date:
     y, m = divmod(day.month - 1 - months, 12)
     year, month = day.year + y, m + 1
@@ -188,4 +223,5 @@ def for_bond(
         "rating_score": points,
         "rating_letter": letter(points) if points else None,
         "rating_only_old": bool(points) and not current,
+        "rating_why": why(cell, points),
     }

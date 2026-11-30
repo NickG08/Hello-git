@@ -81,3 +81,23 @@ def test_shipped_file_matches_known_issuers():
     # Moody's deposit ratings are not used: Halyk has S&P and Fitch only.
     halyk = ratings.for_bond("AIX", 'Joint Stock Company "Halyk Bank of Kazakhstan"', "HSBK1.0527", AS_OF, by)
     assert [c["agency"] for c in halyk["rating_cell"]] == ["S&P", "Fitch"]
+
+
+def _cell(agency, rating, state="действующий", day="2026-06-01"):
+    return {"agency": agency, "rating": rating, "state": state, "date": day}
+
+
+def test_why_explains_the_sort_value_in_words():
+    three = [_cell("S&P", "BBB-"), _cell("Moody's", "Baa2"), _cell("Fitch", "BB+")]
+    assert ratings.why(three, ratings.score("BBB-")) == (
+        "В сортировке: BBB- — средний из трёх (S&P BBB-, Moody's Baa2 ≈ BBB, Fitch BB+)."
+    )
+    mixed = [_cell("Moody's", "Baa2", "старый"), _cell("Fitch", "BBB-")]
+    assert ratings.why(mixed, ratings.score("BBB-")) == (
+        "В сортировке: BBB- — единственный действующий рейтинг (Fitch BBB-). Старые не учитываются: Moody's Baa2 ≈ BBB."
+    )
+    only_old = [_cell("Moody's", "Baa1", "старый", "2025-05-30")]
+    assert ratings.why(only_old, ratings.score("BBB+")) == (
+        "В сортировке: BBB+ — единственный рейтинг, старый (Moody's Baa1 ≈ BBB+ от 30.05.2025)."
+    )
+    assert ratings.why([], None).startswith("Действующих рейтингов нет")
