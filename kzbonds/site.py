@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from kzbonds import analysis, config, db
+from kzbonds import analysis, config, db, ratings
 
 logger = logging.getLogger("kzbonds.site")
 
@@ -67,7 +67,15 @@ SITE_COLUMNS = [
     "listing_sector",
     "placement_type",
     "lot_size",
+    # From kzbonds/ratings.json (see kzbonds.ratings).
+    "ratings",
+    "rating_cell",
+    "rating_score",
+    "rating_letter",
+    "rating_only_old",
+    "rating_bucket",
 ]
+_RATING_COLUMNS = SITE_COLUMNS[SITE_COLUMNS.index("ratings"):]
 
 _DATE_COLUMNS = ("maturity_date", "last_trade_date")
 _HEAD_END = "</style>\n"
@@ -125,6 +133,8 @@ def snapshot_records(df: pd.DataFrame) -> list[dict]:
     """Rows of one run as plain values the page's script can read."""
     out = pd.DataFrame(index=df.index)
     for col in SITE_COLUMNS:
+        if col in _RATING_COLUMNS:
+            continue
         out[col] = df[col] if col in df.columns else None
 
     for col in _DATE_COLUMNS:
@@ -134,9 +144,14 @@ def snapshot_records(df: pd.DataFrame) -> list[dict]:
     out["is_perpetual"] = out["is_perpetual"].fillna(False).astype(bool)
 
     records = out.astype(object).where(out.notna(), None).to_dict(orient="records")
+    stamp = _snapshot_time(df) if "fetched_at" in df.columns else None
+    as_of = stamp.date() if stamp is not None else datetime.now(UTC).date()
+    by_issuer = ratings.load()
     for record in records:
         record["is_perpetual"] = bool(record["is_perpetual"])
-    return records
+        info = ratings.for_bond(record["exchange"] or "", record["issuer"] or "", record["ticker"] or "", as_of, by_issuer)
+        record.update({col: info[col] for col in _RATING_COLUMNS})
+    return [{col: r[col] for col in SITE_COLUMNS} for r in records]
 
 
 def _snapshot_time(df: pd.DataFrame) -> pd.Timestamp | None:

@@ -1,0 +1,1562 @@
+{
+ "note": "Ручная выборка рейтингов. Источник каждой строки - в поле source. Рейтинги депозитов Moody's не используются.",
+ "issuers": [
+  {
+   "id": "AE",
+   "match": [
+    "KASE|Эмират Абу-Даби"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "AA",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-09-04",
+     "status": "active",
+     "source": "https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3623076",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Fitch",
+     "rating": "AA",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-10-30",
+     "status": "active",
+     "source": "https://www.fitchratings.com/research/sovereigns/fitch-affirms-abu-dhabi-at-aa-outlook-stable-30-10-2026",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Aa2",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": null,
+     "status": "active",
+     "source": "https://ent.news/2026/08/272.pdf",
+     "note": "дата решения не найдена; оценка по отчёту Moody's, август 2026",
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "ALMS",
+   "match": [
+    "KASE|АК Алтыналмас"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "BB-",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2025-08-01",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1549220/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "ASBN",
+   "match": [
+    "AIX|\"ForteBank\" JSC"
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "BB",
+     "national": "A(kaz)",
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-07-14",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1571237/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "BCCI",
+   "match": [
+    "AIX|BCC Invest JSC- Subsidiary Organization of Bank CenterCredit JSC"
+   ],
+   "ratings": [
+    {
+     "agency": "Moody's",
+     "rating": "Ba3",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Позитивный",
+     "date": "2024-10-30",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1532579/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "BIGD",
+   "match": [
+    "AIX|BI Development Ltd. Private company",
+    "KASE|Частная компания BI Development Ltd."
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "BB",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2025-08-14",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1549280/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "BRKZ",
+   "match": [
+    "AIX|Development Bank of Kazakhstan JSC",
+    "KASE|Банк Развития Казахстана"
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "BBB",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-07-22",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1571666/",
+     "note": null
+    },
+    {
+     "agency": "S&P",
+     "rating": "BBB",
+     "national": "kzAAA",
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-08-27",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1574340/",
+     "note": null
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Baa1",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-09-11",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1575487/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "BSTD",
+   "match": [
+    "AIX|Black Sea Trade and Development Bank",
+    "KASE|Black Sea Trade and Development Bank"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "BBB+",
+     "national": null,
+     "scope": "issuer",
+     "outlook": "Стабильный",
+     "date": "2026-07-29",
+     "status": "active",
+     "source": "https://www.bstdb.org/sites/default/files/2026-07/BSTDB%202026%2007%2029%20S%26P%20BSTDB%20Upgraded%20On%20Strengthened%20Funding%20Profile%3B%20Outlook%20Stable.pdf",
+     "note": "повышен с BBB",
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Baa2",
+     "national": null,
+     "scope": "issuer",
+     "outlook": "Позитивный",
+     "date": "2026-07",
+     "status": "active",
+     "source": "https://www.bstdb.org/newsroom/sp-global-upgrades-bstdb-bbb-moodys-revises-outlook-positive",
+     "note": "известен только месяц",
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "BTRK",
+   "match": [
+    "KASE|Национальный инвестиционный холдинг \"Байтерек\""
+   ],
+   "ratings": [
+    {
+     "agency": "Moody's",
+     "rating": "Baa1",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-09-10",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1575944/",
+     "note": null
+    },
+    {
+     "agency": "Fitch",
+     "rating": "BBB",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-09-07",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1575253/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "CCBN",
+   "match": [
+    "KASE|Банк ЦентрКредит"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "BB+",
+     "national": "kzAA+",
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Позитивный",
+     "date": "2026-09-04",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1575033/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "EABR",
+   "match": [
+    "AIX|EURASIAN DEVELOPMENT BANK"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "BBB-",
+     "national": null,
+     "scope": "issuer",
+     "outlook": null,
+     "date": "2024-05-24",
+     "status": "suspended",
+     "source": "https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3182718",
+     "note": "рейтинг приостановлен «по деловым причинам»",
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Fitch",
+     "rating": null,
+     "national": null,
+     "scope": "issuer",
+     "outlook": null,
+     "date": "2022-05-20",
+     "status": "withdrawn",
+     "source": "https://www.fitchratings.com/research/sovereigns/fitch-withdraws-eurasian-development-bank-ratings-20-05-2022",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "HCBN",
+   "match": [
+    "AIX|JSC 'Home Credit Bank' (SB of JSC 'ForteBank')",
+    "KASE|Home Credit Bank"
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "BB-",
+     "national": "BBB+(kaz)",
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2025-12-24",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1557583/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "HK",
+   "match": [
+    "KASE|Правительство специального административного региона Гонконг Китайской Народной Республики"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "AA+",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-05-28",
+     "status": "active",
+     "source": "https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3570234",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Fitch",
+     "rating": "AA-",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-05-12",
+     "status": "active",
+     "source": "https://www.fitchratings.com/research/sovereigns/fitch-affirms-hong-kong-at-aa-outlook-stable-12-05-2026",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Aa3",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": null,
+     "date": null,
+     "status": "active",
+     "source": "https://countryeconomy.com/ratings/hong-kong",
+     "note": "дата и прогноз не найдены; оценка по сводке countryeconomy.com",
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "HSBK",
+   "match": [
+    "AIX|Joint Stock Company \"Halyk Bank of Kazakhstan\""
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "BBB-",
+     "national": "kzAAA",
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Позитивный",
+     "date": "2026-09-04",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1575219/",
+     "note": null
+    },
+    {
+     "agency": "Fitch",
+     "rating": "BBB-",
+     "national": "AA+(kaz)",
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-09-09",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1575555/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "IDA",
+   "match": [
+    "KASE|International Development Association"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "AAA",
+     "national": null,
+     "scope": "issuer",
+     "outlook": "Стабильный",
+     "date": "2026-02-05",
+     "status": "active",
+     "source": "https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3513833",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Aaa",
+     "national": null,
+     "scope": "issuer",
+     "outlook": "Стабильный",
+     "date": "2026-02",
+     "status": "active",
+     "source": "https://thedocs.worldbank.org/en/doc/d05b55552fd3b09c79fa12db977228c1-0340022026/original/Final-Credit-Opinion-International-Development-17Feb2026.pdf",
+     "note": "по отчёту Moody's от 17.02.2026",
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "IDFR",
+   "match": [
+    "KASE|Фонд развития промышленности"
+   ],
+   "ratings": [
+    {
+     "agency": "Moody's",
+     "rating": "Baa2",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-06-09",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1568462/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "INBN",
+   "match": [
+    "AIX|Bank Bank RBK JSC"
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "BB",
+     "national": "A(kaz)",
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-04-09",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1564115/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "JETG",
+   "match": [
+    "AIX|JET GROUP LTD",
+    "KASE|Частная компания JET Group Ltd."
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "B",
+     "national": "BB(kaz)",
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-08-27",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1574746/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "KACM",
+   "match": [
+    "KASE|Qazaqstan Investment Corporation"
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "BBB-",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-09-04",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1575161/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "KASA",
+   "match": [
+    "KASE|Казахстанский электролизный завод"
+   ],
+   "ratings": [
+    {
+     "agency": "Moody's",
+     "rating": "Baa1",
+     "national": null,
+     "scope": "issue",
+     "tickers": [
+      "KASAb1"
+     ],
+     "outlook": null,
+     "date": "2025-05-30",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1544469/",
+     "note": "Рейтинг выпуска благодаря гарантии Банка развития Казахстана.",
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "KCEL",
+   "match": [
+    "AIX|Kcell JSC"
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "BBB-",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-11-09",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1579967/",
+     "note": null
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Baa3",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-09-29",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1576641/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "KMGZ",
+   "match": [
+    "AIX|JSC NC KazMunayGas",
+    "KASE|Национальная компания \"КазМунайГаз\""
+   ],
+   "ratings": [
+    {
+     "agency": "Moody's",
+     "rating": "Baa1",
+     "national": null,
+     "scope": "issue",
+     "tickers": [
+      "KMG2.0931",
+      "KMG3.0936"
+     ],
+     "expected": false,
+     "outlook": null,
+     "date": "2026-08-21",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1574367/",
+     "note": null
+    },
+    {
+     "agency": "Moody's",
+     "scope": "issuer",
+     "status": "active",
+     "rating": "Baa1",
+     "outlook": "Стабильный",
+     "date": "2026-08-20",
+     "source": "https://www.kmg.kz/ru/investors/debt-and-credit-ratings/",
+     "national": null,
+     "tickers": null,
+     "expected": false,
+     "note": null
+    },
+    {
+     "agency": "Fitch",
+     "scope": "issuer",
+     "status": "active",
+     "rating": "BBB",
+     "outlook": "Стабильный",
+     "date": "2025-06-18",
+     "source": "https://www.kmg.kz/ru/investors/debt-and-credit-ratings/",
+     "national": null,
+     "tickers": null,
+     "expected": false,
+     "note": null
+    },
+    {
+     "agency": "S&P",
+     "scope": "issuer",
+     "status": "active",
+     "rating": "BBB",
+     "national": "kzAAA",
+     "outlook": "Стабильный",
+     "date": "2026-09-02",
+     "source": "https://www.spglobal.com/ratings/en/regulatory/article/-/view/sourceId/101704200",
+     "tickers": null,
+     "expected": false,
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "KSPI",
+   "match": [
+    "AIX|JOINT STOCK COMPANY \"KASPI.KZ\""
+   ],
+   "ratings": [
+    {
+     "agency": "Moody's",
+     "rating": "Baa3",
+     "national": "A2.kz",
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-02-18",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1560958/",
+     "note": null
+    },
+    {
+     "agency": "Fitch",
+     "rating": "BBB-",
+     "national": "AA+(kaz)",
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-08-21",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1573962/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "KUS",
+   "match": [
+    "AIX|Kazakhstan Utility Systems LLP"
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "scope": "issuer",
+     "status": "active",
+     "rating": "BB-",
+     "outlook": "Негативный",
+     "date": "2026-09-08",
+     "source": "https://www.fitchratings.com/research/corporate-finance/fitch-affirms-kazakhstan-utility-systems-at-bb-outlook-negative-08-09-2026",
+     "national": null,
+     "tickers": null,
+     "expected": false,
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "KZAP",
+   "match": [
+    "AIX|Joint Stock Company National Atomic Company \"Kazatomprom\""
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "BBB",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2024-01-23",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1514736/",
+     "note": null
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Baa1",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2024-09-11",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1529216/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "KZSOV",
+   "match": [
+    "AIX|MINISTRY OF FINANCE OF THE REPUBLIC OF KAZAKHSTAN",
+    "KASE|Минфин"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "BBB",
+     "national": "kzAAA",
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-08-21",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1573988/",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Fitch",
+     "rating": "BBB",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-06-19",
+     "status": "active",
+     "source": "https://www.fitchratings.com/research/sovereigns/fitch-affirms-kazakhstan-at-bbb-outlook-stable-19-06-2026",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Baa1",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-09-29",
+     "status": "active",
+     "source": "https://nationalbank.kz/en/news/informacionnye-soobshcheniya/20360",
+     "note": "сообщение Нацбанка РК",
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "KZTG",
+   "match": [
+    "AIX|National Company \"QazaqGaz\" Joint Stock Company",
+    "KASE|Национальная компания \"QazaqGaz\""
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "BBB-",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-09-08",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1575373/",
+     "note": null
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Baa2",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-03-02",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1561716/",
+     "note": null
+    },
+    {
+     "agency": "Fitch",
+     "rating": "BB+",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2025-02-04",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1537001/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "KZTK",
+   "match": [
+    "AIX|Kazakhtelecom JSC"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "BB",
+     "national": "kzAA-",
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2025-07-31",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1548297/",
+     "note": null
+    },
+    {
+     "agency": "Fitch",
+     "scope": "issuer",
+     "status": "active",
+     "rating": "BBB-",
+     "national": "AA+(kaz)",
+     "outlook": "Стабильный",
+     "date": "2026-11-09",
+     "source": "https://www.fitchratings.com/entity/kazakhtelecom-jsc-80361259",
+     "note": "Пересмотр без изменения рейтинга.",
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "LZGR",
+   "match": [
+    "KASE|Лизинг Групп"
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "B",
+     "national": "BB+(kaz)",
+     "scope": "issuer",
+     "tickers": null,
+     "outlook": "Стабильный",
+     "date": "2019-10-21",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1388295/",
+     "note": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "MFMO",
+   "match": [
+    "KASE|МФО \"Jet Finance\""
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "B-",
+     "national": "BB-(kaz)",
+     "scope": "issuer",
+     "tickers": null,
+     "outlook": "Позитивный",
+     "date": "2026-04-23",
+     "status": "active",
+     "source": "https://www.fitchratings.com/entity/microfinance-organization-mogo-kazakhstan-97712124",
+     "note": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "MFOK",
+   "match": [
+    "KASE|МФО ОнлайнКазФинанс"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": null,
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": null,
+     "date": "2026-02-04",
+     "status": "withdrawn",
+     "source": "https://kase.kz/ru/information/news/show/1560135/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "MFRC",
+   "match": [
+    "KASE|МФО \"Робокэш.кз\""
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "B-",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Rating Watch «Негативный»",
+     "date": "2025-10-16",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1553357/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "MFTS",
+   "match": [
+    "KASE|МФО \"TAS FINANCE GROUP\" (ТАС ФИНАНС ГРУПП)"
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "B",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2026-04-23",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1566619/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "MY",
+   "match": [
+    "KASE|Министерство финансов Федерации Малайзия"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "A-",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-09-29",
+     "status": "active",
+     "source": "https://www.freemalaysiatoday.com/category/highlight/2026/09/29/s-p-affirms-malaysia-s-credit-ratings-but-flags-political-risks",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Fitch",
+     "rating": "BBB+",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2025-12-08",
+     "status": "active",
+     "source": "https://www.fitchratings.com/research/sovereigns/fitch-affirms-malaysia-at-bbb-outlook-stable-08-12-2025",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Moody's",
+     "rating": "A3",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-07",
+     "status": "active",
+     "source": "https://theedgemalaysia.com/node/819709",
+     "note": "известен только месяц",
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "NCOM",
+   "match": [
+    "KASE|Fincraft Group"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "B",
+     "national": "kzBB+",
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": null,
+     "date": "2024-06-13",
+     "status": "withdrawn",
+     "source": "https://kase.kz/ru/information/news/show/1523547/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "OM",
+   "match": [
+    "KASE|Султанат Оман"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "BBB-",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-09-25",
+     "status": "active",
+     "source": "https://www.spglobal.com/ratings/en/regulatory/article/-/view/sourceId/101708967",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Fitch",
+     "rating": "BBB-",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2025-12",
+     "status": "active",
+     "source": "https://www.arabnews.com/finance/sp-affirms-oman-at-bbb-raises-2026-growth-forecast-to-35-3003364",
+     "note": "повышен с BB+; известен только месяц",
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Baa3",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": null,
+     "date": null,
+     "status": "active",
+     "source": "https://countryeconomy.com/ratings/oman",
+     "note": "дата и прогноз не найдены; оценка по сводке countryeconomy.com",
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "PE",
+   "match": [
+    "KASE|Министерство экономики и финансов Республики Перу"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "BBB-",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2025-12-11",
+     "status": "active",
+     "source": "https://www.spglobal.com/ratings/en/regulatory/article/-/view/sourceId/101662190",
+     "note": "в местной валюте BBB",
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Fitch",
+     "rating": "BBB",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-10-22",
+     "status": "active",
+     "source": "https://www.fitchratings.com/research/sovereigns/fitch-affirms-peru-at-bbb-outlook-stable-22-10-2026",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Baa1",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": null,
+     "date": null,
+     "status": "active",
+     "source": "https://countryeconomy.com/ratings/peru",
+     "note": "дата и прогноз не найдены; оценка по сводке countryeconomy.com",
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "PH",
+   "match": [
+    "KASE|Республика Филиппины"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "BBB+",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-04-08",
+     "status": "active",
+     "source": "https://www.spglobal.com/ratings/en/regulatory/article/-/view/sourceId/101677837",
+     "note": "прогноз понижен с «Позитивного»",
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Fitch",
+     "rating": "BBB",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Негативный",
+     "date": "2026-04-20",
+     "status": "active",
+     "source": "https://www.fitchratings.com/research/sovereigns/fitch-revises-philippines-outlook-to-negative-affirms-at-bbb-20-04-2026",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Baa2",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-08-24",
+     "status": "active",
+     "source": "https://www.facebook.com/pnagovph/posts/moodys-ratings-on-monday-aug-24-2026-affirms-its-investment-grade-rating-on-the-/1480245010818615/",
+     "note": "сообщение госагентства PNA",
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "QA",
+   "match": [
+    "KASE|Министерство финансов Государства Катар"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "AA",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-10-30",
+     "status": "active",
+     "source": "https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3652899",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Fitch",
+     "rating": "AA",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Негативный",
+     "date": "2026-09-04",
+     "status": "active",
+     "source": "https://www.fitchratings.com/research/sovereigns/fitch-affirms-qatar-at-aa-outlook-negative-04-09-2026",
+     "note": "снят с Rating Watch Negative",
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Aa2",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-05",
+     "status": "active",
+     "source": "https://www.fananews.com/language/en/fitch-affirms-qatars-credit-rating-at-aa-amid-outlook-for-strong-economic-rebound-in-2027-and-2028/",
+     "note": "известен только месяц",
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "QAZP",
+   "match": [
+    "AIX|\"QazPost\" JSC"
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "BBB-",
+     "national": "AA+(kaz)",
+     "scope": "issuer",
+     "tickers": null,
+     "outlook": "Стабильный",
+     "date": "2026-02-06",
+     "status": "active",
+     "source": "https://www.fitchratings.com/entity/kazpost-jsc-97564233",
+     "note": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "SA",
+   "match": [
+    "KASE|Министерства финансов Королевства Саудовской Аравии "
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "A+",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-03-13",
+     "status": "active",
+     "source": "https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3531242",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Fitch",
+     "rating": "A+",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-07-10",
+     "status": "active",
+     "source": "https://www.fitchratings.com/research/sovereigns/fitch-affirms-saudi-arabia-at-a-outlook-stable-10-07-2026",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Aa3",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-05-23",
+     "status": "active",
+     "source": "https://www.mof.gov.sa/en/MediaCenter/news/Pages/News_23052026.aspx",
+     "note": "сообщение Минфина Саудовской Аравии",
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "SKKZ",
+   "match": [
+    "AIX|Sovereign Wealth Fund Samruk-Kazyna  JSC"
+   ],
+   "ratings": [
+    {
+     "agency": "Moody's",
+     "rating": "Baa1",
+     "national": null,
+     "scope": "issue",
+     "tickers": [
+      "SKKZ1.1029",
+      "SKKZ2.1031"
+     ],
+     "expected": true,
+     "outlook": null,
+     "date": "2026-10-23",
+     "status": "active",
+     "source": "https://k4txdyb.onk2.com/Runtime/Runtime/Form/MRA.Disclosure+Document+Display+Form?documentid=e45968bc-5e76-4a15-85fd-dfa66d9ab077",
+     "note": null
+    },
+    {
+     "agency": "S&P",
+     "scope": "issuer",
+     "status": "active",
+     "rating": "BBB-",
+     "outlook": "Позитивный",
+     "date": "2025-08-28",
+     "source": "https://sk.kz/ar2025/en/credit-ratings.html",
+     "national": null,
+     "tickers": null,
+     "expected": false,
+     "note": null
+    },
+    {
+     "agency": "Moody's",
+     "scope": "issuer",
+     "status": "active",
+     "rating": "Baa1",
+     "outlook": "Стабильный",
+     "date": "2025-10-01",
+     "source": "https://sk.kz/ar2025/en/credit-ratings.html",
+     "national": null,
+     "tickers": null,
+     "expected": false,
+     "note": null
+    },
+    {
+     "agency": "Fitch",
+     "scope": "issuer",
+     "status": "active",
+     "rating": "BBB",
+     "outlook": "Стабильный",
+     "date": "2025-11-12",
+     "source": "https://sk.kz/ar2025/en/credit-ratings.html",
+     "national": null,
+     "tickers": null,
+     "expected": false,
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "SNRG",
+   "match": [
+    "AIX|Samruk-Energy JSC"
+   ],
+   "ratings": [
+    {
+     "agency": "Fitch",
+     "rating": "BB+",
+     "national": "AA-(kaz)",
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2025-10-01",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1552071/",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "TMJL",
+   "match": [
+    "AIX|National Company Kazakhstan Temir Zholy JSC",
+    "KASE|Национальная компания \"Қазақстан темір жолы\""
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "BB",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2023-05-03",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1502296/",
+     "note": null
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Baa2",
+     "national": null,
+     "scope": "issuer",
+     "tickers": null,
+     "expected": false,
+     "outlook": "Стабильный",
+     "date": "2024-01-05",
+     "status": "active",
+     "source": "https://kase.kz/ru/information/news/show/1514604/",
+     "note": null
+    },
+    {
+     "agency": "Fitch",
+     "rating": "BBB-",
+     "national": null,
+     "scope": "issue",
+     "tickers": [
+      "KTZ.0431",
+      "KTZ.0431.S",
+      "KTZ.0436",
+      "KTZ.0436.S"
+     ],
+     "expected": false,
+     "outlook": null,
+     "date": "2026-04-29",
+     "status": "active",
+     "source": "https://k4txdyb.onk2.com/Runtime/Runtime/Form/MRA.Disclosure+Document+Display+Form?documentid=bdb11ebb-975b-4c5d-8582-14819d7ab72d",
+     "note": null
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Baa2",
+     "national": null,
+     "scope": "issue",
+     "tickers": [
+      "KTZ.0431",
+      "KTZ.0431.S",
+      "KTZ.0436",
+      "KTZ.0436.S"
+     ],
+     "expected": false,
+     "outlook": null,
+     "date": "2026-04-29",
+     "status": "active",
+     "source": "https://k4txdyb.onk2.com/Runtime/Runtime/Form/MRA.Disclosure+Document+Display+Form?documentid=bdb11ebb-975b-4c5d-8582-14819d7ab72d",
+     "note": null
+    },
+    {
+     "agency": "Fitch",
+     "scope": "issuer",
+     "status": "active",
+     "rating": "BBB-",
+     "outlook": "Стабильный",
+     "date": "2025-12-09",
+     "source": "https://www.fitchratings.com/research/international-public-finance/fitch-affirms-jsc-kazakhstan-temir-zholy-at-bbb-outlook-stable-09-12-2025",
+     "national": null,
+     "tickers": null,
+     "expected": false,
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "US",
+   "match": [
+    "KASE|Министерство финансов США"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "AA+",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-06-26",
+     "status": "active",
+     "source": "https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3587371",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Fitch",
+     "rating": "AA+",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-08-13",
+     "status": "active",
+     "source": "https://www.fitchratings.com/research/sovereigns/fitch-affirms-united-states-of-america-at-aa-outlook-stable-13-08-2026",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Aa1",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": null,
+     "date": null,
+     "status": "active",
+     "source": "https://countryeconomy.com/ratings/usa",
+     "note": "дата и прогноз не найдены; оценка по сводке countryeconomy.com",
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "UZ",
+   "match": [
+    "KASE|Министерство экономики и финансов Республики Узбекистан"
+   ],
+   "ratings": [
+    {
+     "agency": "S&P",
+     "rating": "BB+",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-11-20",
+     "status": "active",
+     "source": "https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3665628",
+     "note": "повышен с BB",
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Fitch",
+     "rating": "BB",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Позитивный",
+     "date": "2026-06-03",
+     "status": "active",
+     "source": "https://www.fitchratings.com/research/sovereigns/fitch-revises-uzbekistan-outlook-to-positive-affirms-at-bb-03-06-2026",
+     "note": null,
+     "tickers": null,
+     "expected": false
+    },
+    {
+     "agency": "Moody's",
+     "rating": "Ba2",
+     "national": null,
+     "scope": "sovereign",
+     "outlook": "Стабильный",
+     "date": "2026-06-25",
+     "status": "active",
+     "source": "https://en.wikipedia.org/wiki/List_of_countries_by_credit_rating",
+     "note": "дата по Википедии",
+     "tickers": null,
+     "expected": false
+    }
+   ]
+  }
+ ]
+}
