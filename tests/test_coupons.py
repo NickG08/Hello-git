@@ -19,6 +19,7 @@ def test_payment_report_parsed_from_kase_news():
         "kind": "paid",
         "paid": "2026-10-20",
         "published": "2026-10-22",
+        "wrong_date": None,
         "total": "58 750 000,00 KZT",
         "id": 1,
     }
@@ -143,3 +144,21 @@ def test_early_payment_matches_its_quarterly_coupon():
     }
     rows = coupons.for_bond(_record(coupon_freq=4), date(2026, 11, 30), cache, {})["coupons"]
     assert [r[3] for r in rows] == [coupons.SCHEDULED, coupons.PAID]
+
+
+def test_coupon_with_a_wrong_report_date_shows_when_the_report_was_published():
+    item = coupons._news_item(
+        _news(
+            "КМГ выплатило 16-й купон (KMGZe15)",
+            "выплатило 24 апреля 2025 года купон.",
+            nid=9,
+            published="2026-04-28T10:00:00",
+        )  # fmt: skip
+    )
+    assert item["wrong_date"] == "2025-04-24"
+    cache = {
+        "schedules": {"TSTb1": {"rows": [{"start_date": "2026-04-24", "rate": 5.75}]}},
+        "news": {"TSTb1": {"items": [item]}},
+    }
+    row = coupons.for_bond(_record(), date(2026, 11, 30), cache, {})["coupons"][0]
+    assert row[3:] == [coupons.PAID, None, 9, None, "2026-04-28", True]

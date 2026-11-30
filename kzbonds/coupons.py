@@ -114,13 +114,15 @@ def _news_item(n: dict) -> dict | None:
             except ValueError:
                 paid = None
     published = (n.get("create_datetime") or "")[:10]
+    wrong_date = None
     if paid and published and (date.fromisoformat(published) - date.fromisoformat(paid)).days > _MAX_REPORT_DELAY_DAYS:
-        paid = None
+        paid, wrong_date = None, paid
     amount = _AMOUNT.search(body)
     return {
         "kind": kind,
         "paid": paid,
         "published": published,
+        "wrong_date": wrong_date,
         "total": (amount.group(1).strip() + " " + amount.group(2)) if amount else None,
         "id": n.get("id"),
     }
@@ -207,7 +209,8 @@ def _amount(face, rate, days, basis, freq):
 
 
 def for_bond(record: dict, as_of: date, kase_cache: dict, aix_details: dict) -> dict:
-    """Coupon rows for one bond, oldest first: [date, rate, amount, status, paid date, KASE news id, total]."""
+    """Coupon rows for one bond, oldest first: [date, rate, amount, status, paid date, KASE news id, total],
+    plus [report date, date in the report is wrong] when a paid coupon's report has no usable date."""
     kind = record.get("bond_kind") or ""
     face = record.get("face_value")
     per = "облигацию"
@@ -283,6 +286,8 @@ def for_bond(record: dict, as_of: date, kase_cache: dict, aix_details: dict) -> 
             best[3] = MISSED
         elif best[3] != MISSED:
             best[3], best[4], best[5], best[6] = PAID, item.get("paid"), item.get("id"), item.get("total")
+            if not item.get("paid"):  # no usable date in the report: show when it was published
+                best[7:] = [item.get("published"), bool(item.get("wrong_date"))]
     return {"coupons": rows, "coupon_per": per, "coupon_source": "schedule"}
 
 
