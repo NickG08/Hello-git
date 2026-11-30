@@ -56,9 +56,8 @@ def test_records_use_plain_values_the_page_can_read():
     assert record["last_trade_date"] == "2026-11-11"
     # A column the snapshot does not have yet becomes an empty value, not an error.
     assert record["lot_size"] is None
-    # An issuer with no ratings in kzbonds/ratings.json: an empty cell, no score, the "no rating" bucket.
+    # An issuer with no ratings in kzbonds/ratings.json: an empty cell and no score.
     assert record["rating_cell"] == [] and record["rating_score"] is None
-    assert record["rating_bucket"] == "без рейтинга"
 
 
 def test_page_fills_in_every_placeholder():
@@ -131,7 +130,6 @@ def test_page_script_sends_every_agreed_goal():
         "filter_currency_",
         "filter_type_",
         "filter_maturity_",
-        "filter_rating_",
         "filter_clear",
         "filter_combo",
         "search",

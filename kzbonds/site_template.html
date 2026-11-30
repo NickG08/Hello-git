@@ -57,7 +57,7 @@
   .status .num{ color:var(--ink); font-weight:500; white-space:nowrap; }
   .status .nextrun{ white-space:nowrap; }
 
-  .kpis{ display:grid; grid-template-columns:170px minmax(max-content,1fr) minmax(max-content,1.4fr) minmax(max-content,0.95fr) minmax(max-content,1fr); border:1px solid var(--line-strong); border-radius:4px; overflow:hidden; background:var(--surface); margin-bottom:20px; }
+  .kpis{ display:grid; grid-template-columns:170px minmax(max-content,1fr) minmax(max-content,1.4fr) minmax(max-content,0.95fr) 150px; border:1px solid var(--line-strong); border-radius:4px; overflow:hidden; background:var(--surface); margin-bottom:20px; }
   .kpi{ padding:14px 14px; border-right:1px solid var(--line); }
   .kpi:last-child{ border-right:none; }
   .kpis .kpi-empty{ display:none; }
@@ -71,8 +71,8 @@
   .curbreak{ display:flex; flex-direction:column; justify-content:flex-start; gap:8px; }
   .curbreak .label{ font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--faint); font-weight:600; }
   .curlist{ display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, max-content)); gap:9px 16px; max-width:380px; }
-  @media (max-width:1399px){ .kpi{ padding:14px 10px; } .kpis{ grid-template-columns:150px minmax(max-content,1fr) minmax(max-content,1.4fr) minmax(max-content,0.95fr) minmax(max-content,1fr); } }
-  @media (max-width:1279px){ .kpis{ grid-template-columns:1fr 1fr; } .kpi{ border-bottom:1px solid var(--line); } .kpi-empty{ display:none; } }
+  @media (max-width:1399px){ .kpi{ padding:14px 10px; } .kpis{ grid-template-columns:170px minmax(max-content,1fr) minmax(max-content,1.4fr) minmax(max-content,0.95fr) 128px; } }
+  @media (max-width:1180px){ .kpis{ grid-template-columns:1fr 1fr; } .kpi{ border-bottom:1px solid var(--line); } .kpi-empty{ display:none; } }
   @media (max-width:560px){ .kpis{ grid-template-columns:1fr; } .kpi{ border-right:none; } .curlist{ max-width:none; } }
   .nodate{ border-bottom:1px dotted var(--faint); cursor:help; }
   .curlist.two{ grid-template-columns:repeat(2, max-content); }
@@ -86,7 +86,6 @@
   .curlist.two:has(.kf){ max-width:none; }
   @media (max-width:560px){ .curlist.two:has(.kf){ grid-template-columns:1fr 1fr; } .curlist.two:has(.kf) .cur-item{ min-width:0; } }
   .curlist .cur-item.kf .cnt{ font-size:16px; }
-  @media (max-width:1399px){ .curlist .cur-item.kf{ padding:1px 4px; } .curlist:has(.kf){ gap:4px; } }
   span.kf{ padding:0 5px; display:inline-block; margin:2px 0; }
   .kf:hover{ background:var(--surface-2); border-color:var(--accent); }
   .kf:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
@@ -276,7 +275,7 @@ const NOTE_MD = __NOTE_JSON__;
 const EXCH_COLOR = {KASE:'var(--kase)', AIX:'var(--aix)'};
 
 let state = {
-  kpi: { exchange:new Set(), currency:new Set(), kind:new Set(), mat:new Set(), rating:new Set() },
+  kpi: { exchange:new Set(), currency:new Set(), kind:new Set(), mat:new Set() },
   search: '',
   sortKey: 'last_trade_date', sortDir: -1,
   selected: null,
@@ -293,8 +292,7 @@ function matBucket(b){
   const y = d/365.25;
   return y<1 ? 'до 1 г.' : y<3 ? '1–3 г.' : y<5 ? '3–5 г.' : '5+ лет';
 }
-const RATING_ORDER = ['≥ BBB-','BB','B','≤ CCC','без рейтинга'];
-const DIM = { exchange:b=>b.exchange, currency:b=>b.currency, kind:b=>KIND_SHORT[b.bond_kind]||'н/д', mat:matBucket, rating:b=>b.rating_bucket||'без рейтинга' };
+const DIM = { exchange:b=>b.exchange, currency:b=>b.currency, kind:b=>KIND_SHORT[b.bond_kind]||'н/д', mat:matBucket };
 function byCountDesc(fn){ const c={}; BONDS.forEach(b=>{const v=fn(b); c[v]=(c[v]||0)+1;}); return Object.keys(c).sort((a,b)=>c[b]-c[a]); }
 const DIM_ORDER = { exchange:['KASE','AIX'], currency:byCountDesc(DIM.currency), kind:byCountDesc(DIM.kind) };
 
@@ -349,11 +347,11 @@ function renderKpis(rows){
     extra('бессрочные','бессрочные','Бессрочные (дата погашения у биржи условная)')].filter(Boolean).join('<br>');
   const issuers = new Set(rows.map(r=>r.issuer).filter(Boolean)).size;
   document.getElementById('kpis').innerHTML = `
-    <div class="kpi">${kpiLabel('Показано бумаг','exchange')}<div class="value num">${rows.length}</div><div class="delta">${exItem('KASE')} · ${exItem('AIX')}</div><div class="delta">эмитентов: <span class="num">${issuers}</span></div></div>
-    <div class="kpi curbreak">${kpiLabel('Разбивка по валютам','currency')}<div class="curlist two">${kpiList('currency', DIM_ORDER.currency)}</div></div>
+    <div class="kpi">${kpiLabel('Показано бумаг','exchange')}<div class="value num">${rows.length}</div><div class="delta">${exItem('KASE')} · ${exItem('AIX')}</div></div>
+    <div class="kpi curbreak">${kpiLabel('Разбивка по валютам','currency')}<div class="curlist">${kpiList('currency', DIM_ORDER.currency)}</div></div>
     <div class="kpi curbreak">${kpiLabel('Тип облигации','kind')}<div class="curlist two">${kpiList('kind', DIM_ORDER.kind)}</div></div>
     <div class="kpi curbreak">${kpiLabel('Срок до погашения','mat')}<div class="curlist two">${kpiList('mat', MAT_MAIN)}</div><div class="delta">${matHint}</div></div>
-    <div class="kpi curbreak">${kpiLabel('Кредитный рейтинг','rating')}<div class="curlist two">${kpiList('rating', RATING_ORDER)}</div></div>
+    <div class="kpi"><div class="label">Эмитентов</div><div class="value num">${issuers}</div><div class="delta">на ${rows.length} бумаг</div></div>
     <div class="kpi kpi-empty"></div>
   `;
 }
@@ -381,7 +379,7 @@ function onKpiActivate(e){
 document.getElementById('kpis').addEventListener('click', onKpiActivate);
 document.getElementById('kpis').addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); onKpiActivate(e); } });
 
-const RATING_RULE = 'Рейтинги S&P, Moody’s и Fitch: рейтинг самой облигации, если он есть, иначе рейтинг эмитента. Серым — не подтверждался более 15 месяцев. Сортировка и фильтр — по одному значению: средний из трёх рейтингов, из двух — нижний (как в индексах Bloomberg, J.P. Morgan, MSCI); Moody’s переведён в шкалу S&P/Fitch.';
+const RATING_RULE = 'Рейтинги S&P, Moody’s и Fitch: рейтинг самой облигации, если он есть, иначе рейтинг эмитента. Серым — не подтверждался более 15 месяцев. Сортировка — по одному значению: средний из трёх рейтингов, из двух — нижний (как в индексах Bloomberg, J.P. Morgan, MSCI); Moody’s переведён в шкалу S&P/Fitch.';
 const COLS = [
   {k:'exchange', label:'Биржа'}, {k:'ticker', label:'Тикер'},
   {k:'issuer', label:'Эмитент'}, {k:'rating_score', label:'Рейтинг', tip:RATING_RULE}, {k:'currency', label:'Валюта'}, {k:'bond_kind', label:'Тип'},
@@ -448,7 +446,7 @@ function ratingsBlock(b){
   const host = u => { try { const h = new URL(u).hostname.replace(/^www\./,''); return h.endsWith('onk2.com') ? 'документ AIX' : h; } catch(e){ return 'источник'; } };
   const tr = rows.map(r => `<tr class="${r.state==='действующий'?'':'dim'}"><td>${r.agency}</td><td class="rv">${r.rating||'—'}</td><td>${r.national||'—'}</td><td>${r.scope}</td><td>${r.outlook||'—'}</td><td>${fmtRDate(r.date)}</td><td class="${STATE_CLS[r.state]||''}">${r.state}</td><td>${r.source?`<a href="${r.source}" target="_blank" rel="noopener">${host(r.source)}</a>`:'—'}</td></tr>${r.note?`<tr class="dim"><td></td><td colspan="7">${r.note}</td></tr>`:''}`).join('');
   const li = rows.map(r => `<div class="ri${r.state==='действующий'?'':' dim'}">${r.agency} <b>${r.rating||'—'}</b>${r.national?` · ${r.national}`:''} · ${r.scope} · ${r.outlook||'прогноз —'} · ${fmtRDate(r.date)} · <span class="${STATE_CLS[r.state]||''}">${r.state}</span>${r.source?` · <a href="${r.source}" target="_blank" rel="noopener">${host(r.source)}</a>`:''}${r.note?`<br>${r.note}`:''}</div>`).join('');
-  const sum = b.rating_letter ? `Для сортировки и фильтра: <b>${b.rating_letter}</b>${b.rating_only_old?' (по старым рейтингам)':''}. ` : '';
+  const sum = b.rating_letter ? `Для сортировки: <b>${b.rating_letter}</b>${b.rating_only_old?' (по старым рейтингам)':''}. ` : '';
   return `<div class="ts-ratings"><div class="ts-glabel">Кредитные рейтинги</div><table><thead><tr><th>Агентство</th><th>Рейтинг</th><th>Нац. шкала</th><th>Чей</th><th>Прогноз</th><th>Дата решения</th><th>Статус</th><th>Источник</th></tr></thead><tbody>${tr}</tbody></table><div class="ts-rlist">${li}</div><div class="rule">${sum}Правило: средний из трёх рейтингов, из двух — нижний; рейтинг выпуска важнее рейтинга эмитента; старые (не подтверждались более 15 месяцев), отозванные и ожидаемые в расчёт не идут, старые — только если других нет.</div></div>`;
 }
 function tsRow(k,v){ return `<div class="ts-row"><span class="k">${k}</span><span class="v">${v}</span></div>`; }
@@ -600,8 +598,6 @@ const FILTER_GOALS = {
   mat: {name: 'Срок', prefix: 'filter_maturity_', values: {
     'до 1 г.': 'lt1', '1–3 г.': '1_3', '3–5 г.': '3_5', '5+ лет': '5plus',
     'бессрочные': 'perpetual', 'без даты': 'nodate'}},
-  rating: {name: 'Рейтинг', prefix: 'filter_rating_', values: {
-    '≥ BBB-': 'ig', 'BB': 'bb', 'B': 'b', '≤ CCC': 'ccc', 'без рейтинга': 'none'}},
 };
 const TAB_GOALS = ['tab_table', 'tab_chart', 'tab_note'];
 // Columns people compare bonds by get a goal each; ticker, issuer and type go to sort_other.
@@ -687,7 +683,7 @@ window.addEventListener('pagehide', commitSearch);
 // clicks, or closing the page. Only combinations of two values or more are sent;
 // blocks and values always come in the same order, so the order of clicks does not matter.
 const COMBO_IDLE_MS = 5000;
-const COMBO_ORDER = ['exchange', 'currency', 'kind', 'mat', 'rating'];
+const COMBO_ORDER = ['exchange', 'currency', 'kind', 'mat'];
 const MAT_ORDER = ['до 1 г.', '1–3 г.', '3–5 г.', '5+ лет', 'бессрочные', 'без даты'];
 let comboPending = false, comboTimer = null, lastCombo = '';
 

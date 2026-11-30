@@ -9,7 +9,7 @@ Rules agreed for the page:
   - withdrawn and suspended ratings are shown in the card only;
   - expected ratings ("(P)", "EXP") are shown in the card only.
 
-One rating per bond for sorting and the filter, as Bloomberg, J.P. Morgan and
+One rating per bond for sorting, as Bloomberg, J.P. Morgan and
 MSCI indices do: the middle of three, the lower of two, the only one of one.
 Current ratings are used; old ones only when a bond has nothing current.
 """
@@ -82,18 +82,6 @@ def score(rating: str | None) -> int | None:
 def letter(points: int) -> str:
     """A score in S&P/Fitch notation."""
     return _SP_FITCH[len(_SP_FITCH) - points]
-
-
-def bucket(points: int | None) -> str:
-    if points is None:
-        return "без рейтинга"
-    if points >= score("BBB-"):
-        return "≥ BBB-"
-    if points >= score("BB-"):
-        return "BB"
-    if points >= score("B-"):
-        return "B"
-    return "≤ CCC"
 
 
 def composite(points: list[int]) -> int | None:
@@ -200,5 +188,4 @@ def for_bond(
         "rating_score": points,
         "rating_letter": letter(points) if points else None,
         "rating_only_old": bool(points) and not current,
-        "rating_bucket": bucket(points),
     }

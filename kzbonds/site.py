@@ -73,9 +73,8 @@ SITE_COLUMNS = [
     "rating_score",
     "rating_letter",
     "rating_only_old",
-    "rating_bucket",
 ]
-_RATING_COLUMNS = SITE_COLUMNS[SITE_COLUMNS.index("ratings"):]
+_RATING_COLUMNS = SITE_COLUMNS[SITE_COLUMNS.index("ratings") :]
 
 _DATE_COLUMNS = ("maturity_date", "last_trade_date")
 _HEAD_END = "</style>\n"
@@ -149,7 +148,9 @@ def snapshot_records(df: pd.DataFrame) -> list[dict]:
     by_issuer = ratings.load()
     for record in records:
         record["is_perpetual"] = bool(record["is_perpetual"])
-        info = ratings.for_bond(record["exchange"] or "", record["issuer"] or "", record["ticker"] or "", as_of, by_issuer)
+        info = ratings.for_bond(
+            record["exchange"] or "", record["issuer"] or "", record["ticker"] or "", as_of, by_issuer
+        )
         record.update({col: info[col] for col in _RATING_COLUMNS})
     return [{col: r[col] for col in SITE_COLUMNS} for r in records]
 

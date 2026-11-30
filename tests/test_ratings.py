@@ -41,7 +41,6 @@ def test_moodys_is_compared_on_the_same_scale():
     assert info["rating_letter"] == "BBB-" and not info["rating_only_old"]
     assert [c["agency"] for c in info["rating_cell"]] == ["S&P", "Moody's", "Fitch"]
     assert [c["old"] for c in info["rating_cell"]] == [False, False, True]
-    assert info["rating_bucket"] == "≥ BBB-"
 
 
 def test_rating_of_the_bond_wins_over_the_issuer_rating():
@@ -64,7 +63,6 @@ def test_only_old_ratings_still_count_but_are_flagged():
 def test_withdrawn_and_expected_stay_in_the_card_only():
     info = _bond(_r("S&P", None, "2026-01-22", status="withdrawn"), _r("Moody's", "Baa1", "2026-10-23", expected=True))
     assert info["rating_cell"] == [] and info["rating_score"] is None
-    assert info["rating_bucket"] == "без рейтинга"
     assert [c["state"] for c in info["ratings"]] == ["отозван", "ожидаемый"]
 
 
@@ -73,17 +71,6 @@ def test_fifteen_months_boundary_and_month_only_dates():
     assert _bond(_r("Fitch", "BB", "2025-08-29"))["ratings"][0]["state"] == "старый"
     assert _bond(_r("Fitch", "BB", "2025-08"))["ratings"][0]["state"] == "действующий"
     assert _bond(_r("Fitch", "BB", None))["ratings"][0]["state"] == "действующий"
-
-
-def test_buckets():
-    assert [ratings.bucket(ratings.score(x)) for x in ("BBB-", "Ba1", "BB-", "B+", "B3", "CCC+")] == [
-        "≥ BBB-",
-        "BB",
-        "BB",
-        "B",
-        "B",
-        "≤ CCC",
-    ]
 
 
 def test_shipped_file_matches_known_issuers():
