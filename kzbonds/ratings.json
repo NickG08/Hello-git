@@ -126,10 +126,10 @@
      "tickers": null,
      "expected": false,
      "outlook": "Стабильный",
-     "date": "2025-08-14",
+     "date": "2026-02-25",
      "status": "active",
-     "source": "https://kase.kz/ru/information/news/show/1549280/",
-     "note": null
+     "source": "https://www.fitchratings.com/entity/private-company-bi-development-ltd-97624683",
+     "note": "Подтверждён 25.02.2026; 20.07.2026 Fitch провело пересмотр без изменения рейтинга («Review – No Action»)."
     }
    ]
   },
@@ -626,12 +626,12 @@
      "status": "active",
      "rating": "BBB",
      "outlook": "Стабильный",
-     "date": "2025-06-18",
-     "source": "https://www.kmg.kz/ru/investors/debt-and-credit-ratings/",
+     "date": "2026-02-04",
+     "source": "https://www.fitchratings.com/entity/jsc-national-company-kazmunaygas-85365473",
      "national": null,
      "tickers": null,
      "expected": false,
-     "note": null
+     "note": "Подтверждён 04.02.2026; 17.06.2026 Fitch провело пересмотр без изменения рейтинга («Review – No Action»)."
     },
     {
      "agency": "S&P",
@@ -826,9 +826,9 @@
      "tickers": null,
      "expected": false,
      "outlook": "Стабильный",
-     "date": "2025-02-04",
+     "date": "2026-01-08",
      "status": "active",
-     "source": "https://kase.kz/ru/information/news/show/1537001/",
+     "source": "https://www.fitchratings.com/research/corporate-finance/fitch-affirms-nc-qazaqgaz-subsidiaries-at-bb-outlook-stable-08-01-2026",
      "note": null
     }
    ]
@@ -875,15 +875,15 @@
    "ratings": [
     {
      "agency": "Fitch",
-     "rating": "B",
-     "national": "BB+(kaz)",
+     "rating": "CCC+",
+     "national": null,
      "scope": "issuer",
      "tickers": null,
-     "outlook": "Стабильный",
-     "date": "2019-10-21",
-     "status": "active",
-     "source": "https://kase.kz/ru/information/news/show/1388295/",
-     "note": null,
+     "outlook": null,
+     "date": "2024-08-02",
+     "status": "withdrawn",
+     "source": "https://www.fitchratings.com/research/non-bank-financial-institutions/fitch-affirms-leasing-group-jsc-at-ccc-withdraws-ratings-02-08-2024",
+     "note": "11.07.2024 Fitch понизило рейтинг до CCC+, 02.08.2024 подтвердило его и отозвало.",
      "expected": false
     }
    ]
@@ -1321,15 +1321,15 @@
     {
      "agency": "S&P",
      "scope": "issuer",
-     "status": "active",
+     "status": "withdrawn",
      "rating": "BBB-",
      "outlook": "Позитивный",
-     "date": "2025-08-28",
-     "source": "https://sk.kz/ar2025/en/credit-ratings.html",
-     "national": null,
+     "date": "2026-06-12",
+     "source": "https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3580161",
+     "national": "kzAAA",
      "tickers": null,
      "expected": false,
-     "note": null
+     "note": "Отозван по просьбе фонда; прогноз на момент отзыва — «Позитивный»."
     },
     {
      "agency": "Moody's",
