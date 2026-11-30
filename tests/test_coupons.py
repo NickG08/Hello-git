@@ -79,3 +79,67 @@ def test_first_listed_period_on_365_basis_counts_days():
     rec = _record(day_count_basis="365", coupon_freq=2)
     out = coupons.for_bond(rec, date(2026, 11, 30), cache, {})
     assert out["coupons"][0][2] == round(1000 * 0.038 * 182 / 365, 4)
+
+
+def test_report_with_a_wrong_year_is_matched_by_its_publication_date():
+    # KMGZe15, 28.04.2026: the report says "24 апреля 2025 года" for the 2026 coupon.
+    item = coupons._news_item(
+        _news(
+            "КМГ выплатило 16-й купон по международным облигациям XS1807299331 (KMGZe15)",
+            "выплатило 24 апреля 2025 года 16-е купонное вознаграждение. "
+            "Сумма выплаты составила 39 847 734,38 доллара США.",
+            nid=9,
+            published="2026-04-28T10:00:00",
+        )
+    )
+    assert item["paid"] is None and item["total"] == "39 847 734,38 доллара США"
+    cache = {
+        "schedules": {
+            "TSTb1": {"rows": [{"start_date": "2025-04-24", "rate": 5.75}, {"start_date": "2026-04-24", "rate": 5.75}]}
+        },  # fmt: skip
+        "news": {
+            "TSTb1": {
+                "items": [
+                    {"kind": "paid", "paid": "2025-04-24", "published": "2025-04-25", "total": None, "id": 8},
+                    item,
+                ]
+            }
+        },  # fmt: skip
+    }
+    rows = coupons.for_bond(_record(), date(2026, 11, 30), cache, {})["coupons"]
+    assert [(r[3], r[5]) for r in rows] == [(coupons.PAID, 8), (coupons.PAID, 9)]
+
+
+def test_amount_in_other_word_forms():
+    for text, total in [("6 624 доллара США", "6 624 доллара США"), ("35 927 доллар США", "35 927 доллар США"),
+                        ("4 268 547,95 китайских юаней", "4 268 547,95 китайских юаней")]:  # fmt: skip
+        item = coupons._news_item(_news("ТОО выплатило купон (XXb1)", f"Сумма выплаты составила {text}."))
+        assert item["total"] == total
+
+
+def test_report_in_the_wording_used_before_2025():
+    item = coupons._news_item(
+        _news(
+            'АО "КазМунайГаз" сообщило о выплате 13-го купона по своим международным облигациям XS1807299331 (KMGZe15)',
+            "сообщило Казахстанской фондовой бирже (KASE) о выплате 24 октября 2024 года 13-го купонного "
+            "вознаграждения. Согласно названному сообщению упомянутое вознаграждение выплачено в сумме "
+            "47 812 500 долларов США.",
+            published="2024-10-28T10:00:00",
+        )
+    )
+    assert (item["kind"], item["paid"], item["total"]) == ("paid", "2024-10-24", "47 812 500 долларов США")
+
+
+def test_early_payment_matches_its_quarterly_coupon():
+    cache = {
+        "schedules": {
+            "TSTb1": {"rows": [{"start_date": "2026-01-09", "rate": 3.3}, {"start_date": "2026-04-09", "rate": 3.3}]}
+        },  # fmt: skip
+        "news": {
+            "TSTb1": {
+                "items": [{"kind": "paid", "paid": "2026-04-03", "published": "2026-04-13", "total": None, "id": 5}]
+            }
+        },
+    }
+    rows = coupons.for_bond(_record(coupon_freq=4), date(2026, 11, 30), cache, {})["coupons"]
+    assert [r[3] for r in rows] == [coupons.SCHEDULED, coupons.PAID]

@@ -489,7 +489,7 @@ function couponsBlock(b){
     const prev = shown[i-1];
     const split = prev && prev[3]!=='предстоит' && c[3]==='предстоит';
     const st = c[3]==='выплачен'
-      ? `<a class="c-paid" href="https://kase.kz/ru/information/news/show/${c[5]}/" target="_blank" rel="noopener" title="Сообщение KASE: выплачено ${fmtRDate(c[4])}${c[6]?', всего по выпуску '+c[6]:''}">выплачен${c[4]?`<span class="pd"> ${fmtRDate(c[4])}</span>`:''}</a>`
+      ? `<a class="c-paid" href="https://kase.kz/ru/information/news/show/${c[5]}/" target="_blank" rel="noopener" title="Сообщение KASE${c[4]?': выплачено '+fmtRDate(c[4]):' о выплате'}${c[6]?', всего по выпуску '+c[6]:''}">выплачен${c[4]?`<span class="pd"> ${fmtRDate(c[4])}</span>`:''}</a>`
       : c[3]==='не выплачен' && c[5] ? `<a class="c-miss" href="https://kase.kz/ru/information/news/show/${c[5]}/" target="_blank" rel="noopener">не выплачен</a>`
       : `<span class="${C_CLS[c[3]]||''}">${c[3]}</span>`;
     const rate = c[1]===null ? (floating && c[3]==='предстоит' ? 'определится' : '—') : fmt(c[1], Math.round(c[1]*1000)%10 ? 3 : 2);
