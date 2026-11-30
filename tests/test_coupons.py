@@ -162,3 +162,17 @@ def test_coupon_with_a_wrong_report_date_shows_when_the_report_was_published():
     }
     row = coupons.for_bond(_record(), date(2026, 11, 30), cache, {})["coupons"][0]
     assert row[3:] == [coupons.PAID, None, 9, None, "2026-04-28", True]
+
+
+def test_reports_parsed_with_older_rules_are_read_again(tmp_path, monkeypatch):
+    import json
+
+    cache_file = tmp_path / "cache.json"
+    monkeypatch.setattr(coupons, "CACHE_FILE", cache_file)
+    cache_file.write_text(json.dumps({"schedules": {"TSTb1": {"rows": []}}, "news": {}}), encoding="utf-8")
+    assert not coupons.has_data()  # no parser version: saved by the old code
+    cache_file.write_text(
+        json.dumps({"schedules": {"TSTb1": {"rows": []}}, "news": {}, "parser": coupons.PARSER_VERSION}),
+        encoding="utf-8",
+    )
+    assert coupons.has_data()

@@ -34,6 +34,9 @@ logger = logging.getLogger("kzbonds.coupons")
 SCHEDULE_URL = "https://kase.kz/api/instruments/coupon-payments/{ticker}?language=ru"
 NEWS_URL = "https://kase.kz/api/news/?"
 CACHE_FILE = config.DATA_DIR / "kase_coupons_cache.json"
+# The cache keeps KASE reports already parsed. Raise this when the parsing rules
+# change, so a server re-reads the reports instead of keeping the old reading.
+PARSER_VERSION = 2
 SCHEDULE_HOURS = 24
 NEWS_HOURS = 6
 
@@ -132,7 +135,10 @@ async def _refresh_kase(tickers: list[str]) -> None:
     cache = _load_cache()
     now = datetime.now()
     need_sched = [t for t in tickers if not _fresh(cache["schedules"].get(t), SCHEDULE_HOURS, now)]
-    need_news = [t for t in tickers if not _fresh(cache["news"].get(t), NEWS_HOURS, now)]
+    if cache.get("parser") != PARSER_VERSION:
+        need_news = list(tickers)  # parsed with older rules: read them again
+    else:
+        need_news = [t for t in tickers if not _fresh(cache["news"].get(t), NEWS_HOURS, now)]
     if not need_sched and not need_news:
         return
     semaphore = asyncio.Semaphore(config.MAX_CONCURRENT_REQUESTS)
@@ -158,13 +164,17 @@ async def _refresh_kase(tickers: list[str]) -> None:
 
     async with aiohttp.ClientSession(trust_env=True) as session:
         await asyncio.gather(*[schedule(session, t) for t in need_sched], *[news(session, t) for t in need_news])
+    if need_news:
+        cache["parser"] = PARSER_VERSION
     _save_cache(cache)
     logger.info("KASE coupons: %d schedules, %d news lists refreshed", len(need_sched), len(need_news))
 
 
 def has_data() -> bool:
-    """False on a fresh server, before the first refresh has saved any KASE schedules."""
-    return bool(_load_cache().get("schedules"))
+    """False on a fresh server, before the first refresh has saved any KASE schedules,
+    and when the saved reports were parsed with older rules."""
+    cache = _load_cache()
+    return bool(cache.get("schedules")) and cache.get("parser") == PARSER_VERSION
 
 
 def refresh(kase_tickers: list[str]) -> None:

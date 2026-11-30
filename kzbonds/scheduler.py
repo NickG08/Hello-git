@@ -111,15 +111,16 @@ def _now(tz: ZoneInfo) -> datetime:
 
 
 def ensure_coupons() -> None:
-    """After a fresh deploy there are no KASE coupon schedules yet. Fetch them
-    before the first build, or every KASE bond would show "no schedule" until
-    the next scheduled run. The page already on disk is served meanwhile."""
+    """After a fresh deploy there are no KASE coupon schedules yet, and after a
+    change in how reports are read the saved ones are out of date. Fetch them
+    before the first build instead of waiting for the next scheduled run. The
+    page already on disk is served meanwhile."""
     if coupons.has_data():
         return
     df = db.load_latest()
     if df.empty:
         return
-    logger.info("No KASE coupon data yet - fetching it before building the page.")
+    logger.info("KASE coupon data missing or read with older rules - fetching it before building the page.")
     coupons.refresh(df.loc[df["exchange"] == "KASE", "ticker"].tolist())
 
 
