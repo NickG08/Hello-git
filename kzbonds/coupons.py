@@ -167,6 +167,18 @@ def _d(value) -> date | None:
         return None
 
 
+def _months_back(day: date, months: int) -> date:
+    """The same day `months` earlier (the last day of the month when it has fewer days)."""
+    y, m = divmod(day.month - 1 - months, 12)
+    year, month = day.year + y, m + 1
+    for d in (day.day, 30, 29, 28):
+        try:
+            return date(year, month, d)
+        except ValueError:
+            continue
+    raise ValueError(day)
+
+
 def _amount(face, rate, days, basis, freq):
     if face is None or rate is None:
         return None
@@ -192,11 +204,14 @@ def for_bond(record: dict, as_of: date, kase_cache: dict, aix_details: dict) -> 
     periods = []  # (payment date, rate, period start)
     if record.get("exchange") == "KASE":
         rows = (kase_cache.get("schedules", {}).get(record["ticker"]) or {}).get("rows") or []
+        # The first listed period starts one coupon period before its payment date.
+        step = round(12 / freq) if freq else None
         prev = None
         for r in rows:
             pay = _d(r.get("start_date"))
             if pay:
-                periods.append((pay, r.get("total_rate") if r.get("total_rate") is not None else r.get("rate"), prev))
+                start = prev or (_months_back(pay, step) if step else None)
+                periods.append((pay, r.get("total_rate") if r.get("total_rate") is not None else r.get("rate"), start))
                 prev = pay
     else:
         for r in aix_details.get(record["ticker"]) or []:

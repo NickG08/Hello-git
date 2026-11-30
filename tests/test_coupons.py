@@ -71,3 +71,11 @@ def test_face_of_one_is_shown_per_lot():
     out = coupons.for_bond(_record(face_value=1.0, lot_size=1000, coupon_freq=12), date(2026, 11, 30), cache, {})
     assert out["coupon_per"] == "лот (1 000)"
     assert out["coupons"][0][2] == 10.0
+
+
+def test_first_listed_period_on_365_basis_counts_days():
+    # 30.12.2025 - 30.06.2026 is 182 days: 1000 x 3.8% x 182 / 365.
+    cache = {"schedules": {"TSTb1": {"rows": [{"start_date": "2026-06-30", "rate": 3.8}]}}, "news": {}}
+    rec = _record(day_count_basis="365", coupon_freq=2)
+    out = coupons.for_bond(rec, date(2026, 11, 30), cache, {})
+    assert out["coupons"][0][2] == round(1000 * 0.038 * 182 / 365, 4)
