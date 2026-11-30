@@ -164,6 +164,7 @@
   .est{ color:var(--warn); font-weight:600; cursor:help; }
   .rt{ display:inline-flex; align-items:baseline; gap:4px; margin-right:8px; }
   .rt:last-child{ margin-right:0; }
+  tbody td.rcell{ white-space:normal; min-width:138px; line-height:1.5; }
   .rt .ag{ font-size:10.5px; color:var(--faint); font-weight:600; }
   .rt .rv{ font-family:'JetBrains Mono',monospace; font-weight:600; }
   .rt.old .rv{ color:var(--faint); font-weight:500; }
@@ -395,10 +396,11 @@ document.getElementById('kpis').addEventListener('keydown', e=>{ if(e.key==='Ent
 const RATING_RULE = 'Рейтинги S&P, Moody’s и Fitch: рейтинг самой облигации, если он есть, иначе рейтинг эмитента. Серым — не подтверждался более 15 месяцев. Сортировка — по одному значению: средний из трёх рейтингов, из двух — нижний (как в индексах Bloomberg, J.P. Morgan, MSCI); Moody’s переведён в шкалу S&P/Fitch.';
 const COLS = [
   {k:'exchange', label:'Биржа'}, {k:'ticker', label:'Тикер'},
-  {k:'issuer', label:'Эмитент'}, {k:'rating_score', label:'Рейтинг', tip:RATING_RULE}, {k:'currency', label:'Валюта'}, {k:'bond_kind', label:'Тип'},
+  {k:'issuer', label:'Эмитент'}, {k:'currency', label:'Валюта'}, {k:'bond_kind', label:'Тип'},
   {k:'face_value', label:'Номинал', num:true, fmt:fmtInt}, {k:'clean_price', label:'Цена, %', num:true, fmt:v=>fmt(v)},
   {k:'coupon_rate', label:'Купон, %', num:true, fmt:v=>fmt(v)}, {k:'ytm', label:'YTM, %', num:true, fmt:v=>fmt(v)},
   {k:'modified_duration', label:'Дюрация', num:true, fmt:v=>fmt(v)}, {k:'maturity_date', label:'Погашение'},
+  {k:'rating_score', label:'Рейтинг', tip:RATING_RULE},
 ];
 
 function renderTableHead(){
@@ -430,10 +432,10 @@ function renderTable(rows){
     return `<tr data-ticker="${b.ticker}" onclick="selectBond('${b.ticker.replace(/'/g,"\\'")}')">` +
       `<td><span class="exch ${b.exchange.toLowerCase()}">${b.exchange}</span></td>` +
       `<td class="ticker">${b.ticker}</td>` +
-      `<td class="issuer">${b.issuer||'—'}</td><td>${ratingCell(b)}</td><td>${b.currency}</td><td>${KIND_SHORT[b.bond_kind]||b.bond_kind||'—'}</td>` +
+      `<td class="issuer">${b.issuer||'—'}</td><td>${b.currency}</td><td>${KIND_SHORT[b.bond_kind]||b.bond_kind||'—'}</td>` +
       `<td class="num">${fmtInt(b.face_value)}${lotNote(b)}</td><td class="num">${fmt(b.clean_price)}</td>` +
       `<td class="num">${fmt(b.coupon_rate)}</td><td class="num">${fmt(b.ytm)}</td>` +
-      `<td class="num">${fmt(b.modified_duration)}</td><td class="num">${maturityText(b)}</td></tr>`;
+      `<td class="num">${fmt(b.modified_duration)}</td><td class="num">${maturityText(b)}</td><td class="rcell">${ratingCell(b)}</td></tr>`;
   }).join('') || '';
   document.getElementById('rowcount').textContent = rows.length + ' из ' + BONDS.length + ' строк показано · клик по строке раскрывает карточку бумаги';
   if(sorted.length===0) tbody.innerHTML = '<tr><td colspan="' + COLS.length + '" class="empty">Нет бумаг под текущие фильтры</td></tr>';
