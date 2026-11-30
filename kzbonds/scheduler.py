@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from kzbonds import config, db, site
+from kzbonds import config, coupons, db, site
 from kzbonds.pipeline import run as run_pipeline
 
 logger = logging.getLogger("kzbonds.scheduler")
@@ -110,12 +110,26 @@ def _now(tz: ZoneInfo) -> datetime:
     return datetime.now(tz)
 
 
+def ensure_coupons() -> None:
+    """After a fresh deploy there are no KASE coupon schedules yet. Fetch them
+    before the first build, or every KASE bond would show "no schedule" until
+    the next scheduled run. The page already on disk is served meanwhile."""
+    if coupons.has_data():
+        return
+    df = db.load_latest()
+    if df.empty:
+        return
+    logger.info("No KASE coupon data yet - fetching it before building the page.")
+    coupons.refresh(df.loc[df["exchange"] == "KASE", "ticker"].tolist())
+
+
 def run_forever() -> None:
     tz = ZoneInfo(config.SCHEDULE_TZ)
     times = parse_times(config.SCHEDULE_TIMES)
     logger.info("Schedule (%s, Mon-Fri): %s", config.SCHEDULE_TZ, ", ".join(t.strftime("%H:%M") for t in times))
 
     try:
+        ensure_coupons()
         site.build()  # serve the stored snapshot straight away after a restart
     except Exception:
         logger.exception("Could not build the page from the stored snapshot.")

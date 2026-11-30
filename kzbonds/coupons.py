@@ -149,6 +149,11 @@ async def _refresh_kase(tickers: list[str]) -> None:
     logger.info("KASE coupons: %d schedules, %d news lists refreshed", len(need_sched), len(need_news))
 
 
+def has_data() -> bool:
+    """False on a fresh server, before the first refresh has saved any KASE schedules."""
+    return bool(_load_cache().get("schedules"))
+
+
 def refresh(kase_tickers: list[str]) -> None:
     """Called by the pipeline after a run. A failure keeps the previous cache."""
     try:

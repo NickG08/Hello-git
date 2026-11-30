@@ -78,3 +78,22 @@ def test_upcoming_runs_lists_the_rest_of_today_then_the_next_weekdays():
     assert runs[1] == _astana(2026, 11, 13, 17, 50)
     assert runs[2] == _astana(2026, 11, 16, 11, 45)  # Monday, the weekend skipped
     assert all(a < b for a, b in zip(runs, runs[1:]))
+
+
+def test_coupon_data_is_fetched_before_the_first_build_only_when_missing(monkeypatch):
+    import pandas as pd
+
+    from kzbonds import scheduler
+
+    snapshot = pd.DataFrame({"exchange": ["KASE", "AIX", "KASE"], "ticker": ["AAAb1", "BBB.1227", "CCCb2"]})
+    monkeypatch.setattr(scheduler.db, "load_latest", lambda: snapshot)
+    fetched = []
+    monkeypatch.setattr(scheduler.coupons, "refresh", fetched.append)
+
+    monkeypatch.setattr(scheduler.coupons, "has_data", lambda: False)
+    scheduler.ensure_coupons()
+    assert fetched == [["AAAb1", "CCCb2"]]
+
+    monkeypatch.setattr(scheduler.coupons, "has_data", lambda: True)
+    scheduler.ensure_coupons()
+    assert len(fetched) == 1
