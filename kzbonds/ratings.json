@@ -98,16 +98,16 @@
    "ratings": [
     {
      "agency": "Moody's",
-     "rating": "Ba3",
+     "rating": "Ba2",
      "national": null,
      "scope": "issuer",
      "tickers": null,
      "expected": false,
-     "outlook": "Позитивный",
-     "date": "2024-10-30",
+     "outlook": "Стабильный",
+     "date": "2025-09",
      "status": "active",
-     "source": "https://kase.kz/ru/information/news/show/1532579/",
-     "note": null
+     "source": "https://www.bcc-invest.kz/storage/app/uploads/public/68c/7fd/b5b/68c7fdb5bd9a5612276266.pdf",
+     "note": "Повышен с Ba3. Точную дату решения Moody’s не нашли: пресс-релиз компании от 15.09.2025."
     }
    ]
   },
@@ -717,9 +717,9 @@
      "tickers": null,
      "expected": false,
      "outlook": "Стабильный",
-     "date": "2024-01-23",
+     "date": "2026-08-25",
      "status": "active",
-     "source": "https://kase.kz/ru/information/news/show/1514736/",
+     "source": "https://www.kazatomprom.kz/en/media/view/fitch_ratings_affirms_kazatomproms_credit_rating_at_bbb_outlook_stable___",
      "note": null
     },
     {
@@ -730,9 +730,9 @@
      "tickers": null,
      "expected": false,
      "outlook": "Стабильный",
-     "date": "2024-09-11",
+     "date": "2026-09-08",
      "status": "active",
-     "source": "https://kase.kz/ru/information/news/show/1529216/",
+     "source": "https://www.kazatomprom.kz/en/media/view/moodys_podtverdilo_reiting_kazatomproma_na_urovne_baa1_i_povisilo_ego_bazovuu_kreditnuu_otsenku_do_baa2_prognoz_stabilnii",
      "note": null
     }
    ]
@@ -1390,15 +1390,15 @@
     {
      "agency": "S&P",
      "rating": "BB",
-     "national": null,
+     "national": "kzAA-",
      "scope": "issuer",
      "tickers": null,
      "expected": false,
-     "outlook": "Стабильный",
-     "date": "2023-05-03",
-     "status": "active",
-     "source": "https://kase.kz/ru/information/news/show/1502296/",
-     "note": null
+     "outlook": "Позитивный",
+     "date": "2026-06-19",
+     "status": "withdrawn",
+     "source": "https://www.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3583881",
+     "note": "Отозван по просьбе компании; прогноз на момент отзыва — «Позитивный»."
     },
     {
      "agency": "Moody's",
@@ -1411,7 +1411,7 @@
      "date": "2024-01-05",
      "status": "active",
      "source": "https://kase.kz/ru/information/news/show/1514604/",
-     "note": null
+     "note": "По годовому отчёту КТЖ за 2025 г. Moody’s подтвердило Baa2, прогноз «Стабильный»; дату решения не нашли."
     },
     {
      "agency": "Fitch",
