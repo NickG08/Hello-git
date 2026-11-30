@@ -32,7 +32,7 @@ docker compose version   # проверка, что плагин compose ест�
 ```bash
 git clone <URL_репозитория>
 cd Hello-git
-cp .env.example .env    # при необходимости поправить интервал пайплайна
+cp env.example .env    # при необходимости поправить интервал пайплайна
 docker compose -f docker/docker-compose.yml up -d --build
 ```
 

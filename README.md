@@ -49,7 +49,7 @@ YTM не считается), `FLOATING` (плавающая ставка, ст�
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
+cp env.example .env
 
 python scripts/run_pipeline.py     # первый сбор данных (1-3 минуты)
 streamlit run app.py               # дашборд на http://localhost:8501
@@ -60,7 +60,7 @@ streamlit run app.py               # дашборд на http://localhost:8501
 ## Запуск через Docker (рекомендуется для сервера/VPS, в т.ч. Yandex Cloud)
 
 ```bash
-cp .env.example .env
+cp env.example .env
 docker compose -f docker/docker-compose.yml up -d --build
 ```
 
