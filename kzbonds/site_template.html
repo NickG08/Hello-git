@@ -161,6 +161,9 @@
   .ts-row .v{ font-family:'JetBrains Mono',monospace; text-align:right; }
   .ts-note{ grid-column:1/-1; padding:10px 16px 4px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); }
   .ts-note b{ color:var(--ink); }
+  .ts-twin{ grid-column:1/-1; padding:9px 16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+  .ts-twin .twin{ font:inherit; font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--accent); background:none; border:none; padding:0; cursor:pointer; text-decoration:underline; }
+  .kpi .delta .twins{ display:block; margin-top:2px; font-size:11px; color:var(--faint); cursor:help; }
   .est{ color:var(--warn); font-weight:600; cursor:help; }
   .rt{ display:inline-flex; align-items:baseline; gap:4px; margin-right:8px; }
   .rt:last-child{ margin-right:0; }
@@ -370,8 +373,13 @@ function renderKpis(rows){
     extra('без даты','дата погашения не опубликована','KASE пока не опубликовала дату погашения'),
     extra('бессрочные','бессрочные','Бессрочные (дата погашения у биржи условная)')].filter(Boolean).join('<br>');
   const issuers = new Set(rows.map(r=>r.issuer).filter(Boolean)).size;
+  // The same bond (ISIN) listed on both exchanges is two rows of the table.
+  const isinEx = new Map();
+  rows.forEach(r => { if(r.isin) isinEx.set(r.isin, (isinEx.get(r.isin)||new Set()).add(r.exchange)); });
+  const both = [...isinEx.values()].filter(s => s.size > 1).length;
+  const twins = both ? `<span class="twins" title="Одна и та же облигация (по ISIN) торгуется и на KASE, и на AIX — в таблице это две строки.">уникальных ${isinEx.size}<br>на обеих биржах ${both}</span>` : '';
   document.getElementById('kpis').innerHTML = `
-    <div class="kpi">${kpiLabel('Показано бумаг','exchange')}<div class="value num">${rows.length}</div><div class="delta">${exItem('KASE')} · ${exItem('AIX')}</div></div>
+    <div class="kpi">${kpiLabel('Показано бумаг','exchange')}<div class="value num">${rows.length}</div><div class="delta">${exItem('KASE')} · ${exItem('AIX')}${twins}</div></div>
     <div class="kpi curbreak">${kpiLabel('Разбивка по валютам','currency')}<div class="curlist">${kpiList('currency', DIM_ORDER.currency)}</div></div>
     <div class="kpi curbreak">${kpiLabel('Тип облигации','kind')}<div class="curlist two">${kpiList('kind', DIM_ORDER.kind)}</div></div>
     <div class="kpi curbreak">${kpiLabel('Срок до погашения','mat')}<div class="curlist two">${kpiList('mat', MAT_MAIN)}</div><div class="delta">${matHint}</div></div>
@@ -526,6 +534,23 @@ function listingChips(b){
   if(b.exchange==='KASE') return chip('Список', b.listing_list) + chip('Площадка', b.listing_board) + chip('Сектор', b.listing_sector) + chip('Категория', b.listing_category) + chip('Тип размещения', b.placement_type);
   return chip('Сегмент', b.listing_board) + chip('Инструмент', b.listing_category) + chip('Тип размещения', b.placement_type);
 }
+// The same bond (same ISIN) on the other exchange, with its price and where that price comes from.
+function twinBlock(b){
+  if(!b.isin) return '';
+  const twins = BONDS.filter(x => x.isin===b.isin && x.exchange!==b.exchange);
+  if(!twins.length) return '';
+  const price = t => {
+    if(t.clean_price===null) return 'цены нет';
+    let s = `цена ${fmt(t.clean_price)}`;
+    if(t.last_trade_date) s += `, последняя сделка ${fmtRDate(t.last_trade_date)}` + (t.ytm!==null ? `, YTM ${fmt(t.ytm)}%` : '');
+    else s += t.exchange==='AIX' ? ' (цена размещения, сделок не было)' : ' (сделок не было)';
+    return s;
+  };
+  const link = t => document.querySelector(`#bond-table tbody tr[data-ticker="${t.ticker}"]`)
+    ? `<button class="twin" onclick="event.stopPropagation(); selectBond('${t.ticker.replace(/'/g,"\\'")}', true)">${t.ticker}</button>`
+    : `<b>${t.ticker}</b> (скрыта фильтрами)`;
+  return `<div class="ts-twin">Эта же бумага на ${twins[0].exchange}: ${twins.map(t => `${link(t)} — ${price(t)}`).join('; ')}.</div>`;
+}
 function cardHtml(b){
   return `
     <div class="ts-head">
@@ -540,7 +565,7 @@ function cardHtml(b){
       <div class="ts-group"><div class="ts-glabel">Купон</div>${tsRow('Ставка, %', fmt(b.coupon_rate))}${tsRow('Частота', b.coupon_freq||'—')}${tsRow('Базис', b.day_count_basis||'—')}</div>
       <div class="ts-group"><div class="ts-glabel">Срочность</div>${tsRow('Погашение', maturityText(b))}${tsRow('Дней (DTM)', b.days_to_maturity===null?'—':Math.round(b.days_to_maturity))}</div>
       <div class="ts-group"><div class="ts-glabel">Доходность / риск</div>${tsRow('YTM', fmt(b.ytm))}${tsRow('Дюр. Маколея', fmt(b.macaulay_duration))}${tsRow('Мод. дюрация', fmt(b.modified_duration))}${tsRow('Объём выпуска', b.issue_volume===null?'—':fmtInt(b.issue_volume))}</div>
-    <div class="ts-pair">${couponsBlock(b)}${ratingsBlock(b)}</div>${b.maturity_note ? `<div class="ts-note"><b class="est">*</b> ${b.maturity_note}</div>` : ''}${ytmNote(b)}${b.data_note ? `<div class="ts-note"><b>Примечание:</b> ${b.data_note}</div>` : ''}
+    ${twinBlock(b)}<div class="ts-pair">${couponsBlock(b)}${ratingsBlock(b)}</div>${b.maturity_note ? `<div class="ts-note"><b class="est">*</b> ${b.maturity_note}</div>` : ''}${ytmNote(b)}${b.data_note ? `<div class="ts-note"><b>Примечание:</b> ${b.data_note}</div>` : ''}
     </div>`;
 }
 function placeCard(scroll){
