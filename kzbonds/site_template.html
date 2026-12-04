@@ -546,10 +546,26 @@ function twinBlock(b){
     else s += t.exchange==='AIX' ? ' (цена размещения, сделок не было)' : ' (сделок не было)';
     return s;
   };
-  const link = t => document.querySelector(`#bond-table tbody tr[data-ticker="${t.ticker}"]`)
-    ? `<button class="twin" onclick="event.stopPropagation(); selectBond('${t.ticker.replace(/'/g,"\\'")}', true)">${t.ticker}</button>`
-    : `<b>${t.ticker}</b> (скрыта фильтрами)`;
+  // Hidden only by the search: the link puts the ISIN in the search, which shows both listings.
+  // Hidden by a KPI filter: say which one.
+  const DIM_NAME = {exchange:'по бирже', currency:'по валюте', kind:'по типу облигации', mat:'по сроку до погашения'};
+  const link = t => {
+    const by = Object.keys(DIM).filter(d => state.kpi[d].size && !state.kpi[d].has(DIM[d](t)));
+    if(by.length) return `<b>${t.ticker}</b> (скрыта фильтром ${by.map(d => DIM_NAME[d]).join(' и ')})`;
+    return `<button class="twin" title="Открыть карточку ${t.ticker}" onclick="event.stopPropagation(); openTwin('${t.ticker.replace(/'/g,"\\'")}')">${t.ticker}</button>`;
+  };
   return `<div class="ts-twin">Эта же бумага на ${twins[0].exchange}: ${twins.map(t => `${link(t)} — ${price(t)}`).join('; ')}.</div>`;
+}
+function openTwin(ticker){
+  const t = BONDS.find(x => x.ticker===ticker);
+  if(!t) return;
+  if(!document.querySelector(`#bond-table tbody tr[data-ticker="${ticker}"]`)){
+    commitSearch();  // the visitor's own query is done; the ISIN below is not their search
+    state.search = t.isin;
+    const box = document.getElementById('f-search'); if(box) box.value = t.isin;
+    render();
+  }
+  selectBond(ticker, true, 'twin');
 }
 function cardHtml(b){
   return `
@@ -600,6 +616,7 @@ function selectBond(ticker, keepOpen, source){
   const exch = b ? b.exchange : '—';
   const under = filtersText() || 'без фильтров';
   if (source === 'chart') track('card_chart', {'Карточка с графика': {[exch]: {[ticker]: under}}});
+  else if (source === 'twin') track('card_twin', {'Карточка с другой биржи': {[exch]: {[ticker]: under}}});
   else if (query) track('card_search', {'Карточка из поиска': {[query]: {[ticker]: under}}});
   else track('card_table', {'Карточка из таблицы': {[exch]: {[ticker]: under}}});
 }

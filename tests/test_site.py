@@ -126,6 +126,7 @@ def test_page_script_sends_every_agreed_goal():
         "card_table",
         "card_chart",
         "card_search",
+        "card_twin",
         "filter_exchange_",
         "filter_currency_",
         "filter_type_",
