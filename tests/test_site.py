@@ -131,6 +131,7 @@ def test_page_script_sends_every_agreed_goal():
         "filter_currency_",
         "filter_type_",
         "filter_maturity_",
+        "filter_new_",
         "filter_clear",
         "filter_combo",
         "search",

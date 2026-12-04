@@ -69,6 +69,10 @@ UNIFIED_COLUMNS = [
     "macaulay_duration",
     "modified_duration",
     "issue_volume",
+    "listing_date",
+    "last_trade_value_usd",
+    "last_trade_value_kzt",
+    "last_trade_deals",
     "price_quality",
     "price_quality_detail",
 ]
@@ -230,6 +234,9 @@ def normalize(df: pd.DataFrame, as_of=None) -> pd.DataFrame:
         "macaulay_duration",
         "modified_duration",
         "issue_volume",
+        "last_trade_value_usd",
+        "last_trade_value_kzt",
+        "last_trade_deals",
         "days_to_maturity",
         "price_age_days",
     ):

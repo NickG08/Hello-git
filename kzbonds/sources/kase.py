@@ -847,6 +847,13 @@ def _process_bond(
         "macaulay_duration": macaulay_duration,
         "modified_duration": modified_duration,
         "issue_volume": volume_release,
+        # "Дата включения в торговые списки" - when the bond appeared on KASE.
+        "listing_date": (ticker_data.get("include_date_trade_list") or ticker_data.get("incl_date") or None),
+        # Turnover of the last trading day (date0). KASE gives only that day, so
+        # the history builds up from the snapshots, one value per trading day.
+        "last_trade_value_usd": bond.get("volusd") if date0 else None,
+        "last_trade_value_kzt": bond.get("volkzt") if date0 else None,
+        "last_trade_deals": bond.get("dealcnt") if date0 else None,
         "_quality_flags": quality_flags,
     }
 

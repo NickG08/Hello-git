@@ -67,6 +67,7 @@ SITE_COLUMNS = [
     "listing_sector",
     "placement_type",
     "lot_size",
+    "listing_date",
     # From kzbonds/ratings.json (see kzbonds.ratings).
     "ratings",
     "rating_cell",
@@ -83,7 +84,7 @@ _RATING_COLUMNS = SITE_COLUMNS[SITE_COLUMNS.index("ratings") : SITE_COLUMNS.inde
 _COUPON_COLUMNS = SITE_COLUMNS[SITE_COLUMNS.index("coupons") :]
 _ADDED_COLUMNS = _RATING_COLUMNS + _COUPON_COLUMNS
 
-_DATE_COLUMNS = ("maturity_date", "last_trade_date")
+_DATE_COLUMNS = ("maturity_date", "last_trade_date", "listing_date")
 _HEAD_END = "</style>\n"
 _DOCUMENT = """<!doctype html>
 <html lang="ru">

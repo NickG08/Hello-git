@@ -136,3 +136,11 @@ def test_ytm_hidden_close_to_maturity_but_duration_kept():
 def test_ytm_shown_from_thirty_days_to_maturity():
     row = _fresh(last_trade_date="2026-11-10", days_to_maturity=30)
     assert row["ytm"] == 6.2
+
+
+def test_listing_date_and_kase_turnover_are_kept():
+    row = _row(listing_date="2026-11-25", last_trade_value_usd="1942003.51", last_trade_value_kzt=868347449.46,
+               last_trade_deals=1)  # fmt: skip
+    out = normalize(pd.DataFrame([row]), as_of=AS_OF).iloc[0]
+    assert out["listing_date"] == "2026-11-25"
+    assert out["last_trade_value_usd"] == 1942003.51 and out["last_trade_deals"] == 1

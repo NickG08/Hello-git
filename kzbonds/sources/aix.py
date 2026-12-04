@@ -1140,6 +1140,9 @@ async def fetch_aix_bonds_async() -> pd.DataFrame:
                 "macaulay_duration": duration_result["macaulay_duration"],
                 "modified_duration": duration_result["modified_duration"],
                 "issue_volume": _issue_volume(profile),
+                # AIX gives the issue date; its daily turnover history can be fetched
+                # at any time (/api/symbol/historical-specific/), so none is stored.
+                "listing_date": issue_date_val.strftime("%Y-%m-%d") if issue_date_val else None,
                 "_quality_flags": quality_flags,
             }
         )
