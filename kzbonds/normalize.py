@@ -70,6 +70,7 @@ UNIFIED_COLUMNS = [
     "modified_duration",
     "issue_volume",
     "listing_date",
+    "issue_yield",
     "last_trade_value_usd",
     "last_trade_value_kzt",
     "last_trade_deals",
@@ -220,6 +221,12 @@ def normalize(df: pd.DataFrame, as_of=None) -> pd.DataFrame:
     df["price_quality_detail"] = resolved.apply(lambda t: t[1])
 
     df["maturity_date"] = pd.to_datetime(df["maturity_date"], errors="coerce")
+    # Columns one exchange does not have are added first, so that the numeric
+    # ones below become NaN floats: a column of None would make the combined
+    # KASE + AIX column text, and the database would store it as TEXT.
+    for col in UNIFIED_COLUMNS:
+        if col not in df.columns:
+            df[col] = None
     for col in (
         "face_value",
         "clean_price",
@@ -234,6 +241,7 @@ def normalize(df: pd.DataFrame, as_of=None) -> pd.DataFrame:
         "macaulay_duration",
         "modified_duration",
         "issue_volume",
+        "issue_yield",
         "last_trade_value_usd",
         "last_trade_value_kzt",
         "last_trade_deals",
@@ -242,10 +250,6 @@ def normalize(df: pd.DataFrame, as_of=None) -> pd.DataFrame:
     ):
         if col in df.columns:
             df[col] = pd.to_numeric(df[col], errors="coerce")
-
-    for col in UNIFIED_COLUMNS:
-        if col not in df.columns:
-            df[col] = None
 
     return df[UNIFIED_COLUMNS]
 

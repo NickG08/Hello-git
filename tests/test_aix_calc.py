@@ -3,6 +3,7 @@
 from datetime import datetime
 
 from kzbonds.aix_docs import coupon_note, parse_aix_terms
+from kzbonds.sources import aix
 from kzbonds.sources.aix import _calculate_ytm, _capitalization_note, _cash_flows, _has_deferred_coupon
 
 SETTLEMENT = datetime(2026, 11, 13)
@@ -140,3 +141,31 @@ def test_capitalisation_note_silent_when_aix_already_compounds():
         )
         is None
     )
+
+
+def test_yield_at_issue_matches_the_offering_documents():
+    # KTZ.0436: 5.25% semi-annual, 30/360, issued 29.04.2026 at 99.043% with a
+    # yield of 5.375% (pricing notification); AIX keeps 99.04 as its price.
+    y = aix._issue_yield(
+        "XS3353982385", "Купонная, фиксированная ставка", 99.04, 1000, 5.25, 2, 360,
+        datetime(2026, 4, 29), datetime(2036, 4, 29),
+    )  # fmt: skip
+    assert abs(y - 5.375) < 0.005
+
+
+def test_yield_at_issue_is_left_out_where_the_price_is_not_the_placement_price():
+    issued, matures = datetime(2025, 4, 7), datetime(2030, 4, 7)
+    fixed = "Купонная, фиксированная ставка"
+    # An international bond listed on AIX with a later tap: its price is above 100.
+    assert aix._issue_yield("XS3032932645", fixed, 100.57, 1000, 5.625, 2, 360, issued, matures) is None
+    # A local AIX placement keeps its own price, above 100 or not.
+    assert aix._issue_yield("KZX000001219", fixed, 100.57, 1000, 5.625, 2, 360, issued, matures) is not None
+    assert aix._issue_yield("KZX000001219", "Купонная, плавающая ставка", 100, 1000, 5, 2, 360, issued, matures) is None
+    assert aix._issue_yield("KZX000001219", "Сукук", 100, 1000, 5, 2, 360, issued, matures) is None
+
+
+def test_yield_at_issue_of_a_zero_coupon_bond():
+    # BIL5.1227: zero coupon, 78.35 on 14.12.2022, repaid at 100 on 15.12.2027.
+    y = aix._issue_yield("KZX000001219", "Дисконтная", 78.35, 100000, 0, 0, 360,
+                         datetime(2022, 12, 14), datetime(2027, 12, 15))  # fmt: skip
+    assert 4.9 < y < 5.0

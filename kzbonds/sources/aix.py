@@ -506,6 +506,61 @@ def _determine_bond_type_and_calculate_duration(bond_data: dict) -> dict:
         }
 
 
+def _issue_yield(
+    isin,
+    bond_kind,
+    issue_price,
+    face_value,
+    coupon_rate,
+    coupon_freq,
+    year_basis,
+    issue_date,
+    maturity_date,
+    coupon_details=None,
+    capitalization_freq=None,
+):
+    """Yield on the issue date at the issue price, for a bond that never traded on AIX.
+
+    Until the first deal AIX keeps the placement price as the reference price
+    (KTZ.0436 99.04 and QZGZ.0536 98.13: 99.043% and 98.130% in the offering
+    documents; the yields at issue, 5.375% and 5.875%, come out the same here).
+    Not for bonds listed on AIX later than they were issued: there the
+    reference is a later price while the issue date stays the original one
+    (DBK.0430: the August 2026 tap at 100.566; MFKZ.1128: 113.81 for a bond
+    sold at 100). Those were all international bonds above 100, so for ISINs
+    not starting with KZ a price above 100 is skipped. Floating coupons and
+    sukuk have no fixed rate to count with.
+    """
+    if issue_price is None or issue_price <= 0 or not issue_date or not maturity_date or maturity_date <= issue_date:
+        return None
+    if bond_kind in ("Купонная, плавающая ставка", "Сукук"):
+        return None
+    if issue_price > 100 and not (isin or "").upper().startswith("KZ"):
+        return None
+    face = face_value or 100.0
+    basis = int(year_basis) if year_basis and 300 <= year_basis <= 370 else 365
+    if coupon_rate:
+        if not coupon_freq or coupon_freq <= 0:
+            return None
+        freq = int(coupon_freq)
+    else:
+        freq = 1
+    y = _calculate_ytm(
+        face,
+        issue_price,
+        coupon_rate or 0,
+        _calculate_years_to_maturity(issue_date, maturity_date, basis),
+        freq,
+        settlement_date=issue_date,
+        maturity_date=maturity_date,
+        year_basis=basis,
+        coupon_details=coupon_details,
+        issue_date=issue_date,
+        capitalization_freq=capitalization_freq,
+    )
+    return round(y, 4) if y is not None else None
+
+
 def _calculate_accrued_interest_pct(
     coupon_rate,
     coupon_freq,
@@ -1143,6 +1198,23 @@ async def fetch_aix_bonds_async() -> pd.DataFrame:
                 # AIX gives the issue date; its daily turnover history can be fetched
                 # at any time (/api/symbol/historical-specific/), so none is stored.
                 "listing_date": issue_date_val.strftime("%Y-%m-%d") if issue_date_val else None,
+                "issue_yield": (
+                    _issue_yield(
+                        _extract_isin(profile),
+                        bond_kind,
+                        clean_price,
+                        face_value_val,
+                        coupon_rate_val,
+                        coupon_freq_val,
+                        year_basis_val,
+                        issue_date_val,
+                        maturity_date_val,
+                        coupon_details_val,
+                        dterms.get("capitalization_freq"),
+                    )
+                    if not last_trades.get(b["ticker"])
+                    else None
+                ),
                 "_quality_flags": quality_flags,
             }
         )

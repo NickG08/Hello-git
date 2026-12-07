@@ -539,6 +539,8 @@ function ytmNote(b){
   if(b.ytm!==null || b.clean_price===null) return '';
   let why = null;
   if(!b.last_trade_date) why = 'сделок по бумаге не было';
+  if(why && b.issue_yield!==null)
+    return `<div class="ts-note">YTM и дюрация не показаны: ${why}. YTM при размещении — доходность на дату выпуска ${fmtRDate(b.listing_date)} по цене размещения ${fmt(b.clean_price)}; это не текущая рыночная доходность.</div>`;
   else if(b.price_age_days > YTM_MAX_DEAL_AGE_DAYS) why = `последняя сделка более ${YTM_MAX_DEAL_AGE_DAYS} дней назад`;
   if(why) return `<div class="ts-note">YTM и дюрация не показаны: ${why}.</div>`;
   if(b.days_to_maturity!==null && b.days_to_maturity < YTM_MIN_DAYS_TO_MATURITY)
@@ -599,7 +601,7 @@ function cardHtml(b){
       <div class="ts-group"><div class="ts-glabel">Цена</div>${tsRow('Чистая, %', fmt(b.clean_price))}${tsRow('Грязная, %', fmt(b.dirty_price))}${tsRow('НКД, %', fmt(b.accrued_interest,3))}${tsRow('Последняя сделка', b.last_trade_date || (b.clean_price===null ? '—' : 'не было'))}</div>
       <div class="ts-group"><div class="ts-glabel">Купон</div>${tsRow('Ставка, %', fmt(b.coupon_rate))}${tsRow('Частота', b.coupon_freq||'—')}${tsRow('Базис', b.day_count_basis||'—')}</div>
       <div class="ts-group"><div class="ts-glabel">Срочность</div>${tsRow('Погашение', maturityText(b))}${tsRow('Дней (DTM)', b.days_to_maturity===null?'—':Math.round(b.days_to_maturity))}${tsRow(b.exchange==='KASE' ? 'В списках KASE с' : 'Дата выпуска', b.listing_date || '—')}</div>
-      <div class="ts-group"><div class="ts-glabel">Доходность / риск</div>${tsRow('YTM', fmt(b.ytm))}${tsRow('Дюр. Маколея', fmt(b.macaulay_duration))}${tsRow('Мод. дюрация', fmt(b.modified_duration))}${tsRow('Объём выпуска', b.issue_volume===null?'—':fmtInt(b.issue_volume))}</div>
+      <div class="ts-group"><div class="ts-glabel">Доходность / риск</div>${tsRow('YTM', fmt(b.ytm))}${b.ytm===null && b.issue_yield!==null ? tsRow('YTM при размещении', fmt(b.issue_yield)) : ''}${tsRow('Дюр. Маколея', fmt(b.macaulay_duration))}${tsRow('Мод. дюрация', fmt(b.modified_duration))}${tsRow('Объём выпуска', b.issue_volume===null?'—':fmtInt(b.issue_volume))}</div>
     ${twinBlock(b)}<div class="ts-pair">${couponsBlock(b)}${ratingsBlock(b)}</div>${b.maturity_note ? `<div class="ts-note"><b class="est">*</b> ${b.maturity_note}</div>` : ''}${ytmNote(b)}${b.data_note ? `<div class="ts-note"><b>Примечание:</b> ${b.data_note}</div>` : ''}
     </div>`;
 }

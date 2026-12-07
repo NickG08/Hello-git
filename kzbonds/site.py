@@ -68,6 +68,7 @@ SITE_COLUMNS = [
     "placement_type",
     "lot_size",
     "listing_date",
+    "issue_yield",
     # From kzbonds/ratings.json (see kzbonds.ratings).
     "ratings",
     "rating_cell",

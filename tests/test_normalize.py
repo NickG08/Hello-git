@@ -144,3 +144,11 @@ def test_listing_date_and_kase_turnover_are_kept():
     out = normalize(pd.DataFrame([row]), as_of=AS_OF).iloc[0]
     assert out["listing_date"] == "2026-11-25"
     assert out["last_trade_value_usd"] == 1942003.51 and out["last_trade_deals"] == 1
+
+
+def test_a_number_only_one_exchange_has_stays_a_number_in_the_combined_table():
+    kase = _row()
+    aix = _row(exchange="AIX", ticker="TEST.0130", issue_yield=5.375)
+    combined = combine(pd.DataFrame([kase]), pd.DataFrame([aix]), as_of=AS_OF)
+    assert pd.api.types.is_float_dtype(combined["issue_yield"])
+    assert combined["issue_yield"].tolist()[1] == 5.375
