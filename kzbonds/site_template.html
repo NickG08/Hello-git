@@ -165,7 +165,11 @@
   .ts-note b{ color:var(--ink); }
   .ts-twin{ grid-column:1/-1; padding:9px 16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); }
   .ts-twin .twin{ font:inherit; font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--accent); background:none; border:none; padding:0; cursor:pointer; text-decoration:underline; }
-  .kpi .delta .twins{ display:block; margin-top:2px; font-size:11px; color:var(--faint); cursor:help; }
+  .kpi .kfacts{ margin-top:8px; padding-top:6px; border-top:1px solid var(--line); font-size:11.5px; }
+  .kpi .kfacts div{ display:flex; justify-content:space-between; gap:8px; line-height:1.55; }
+  .kpi .kfacts span{ color:var(--muted); }
+  .kpi .kfacts b{ font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--ink); }
+  .kpi .kfacts .tip{ cursor:help; }
   .est{ color:var(--warn); font-weight:600; cursor:help; }
   .rt{ display:inline-flex; align-items:baseline; gap:4px; margin-right:8px; }
   .rt:last-child{ margin-right:0; }
@@ -389,10 +393,10 @@ function renderKpis(rows){
   const isinEx = new Map();
   rows.forEach(r => { if(r.isin) isinEx.set(r.isin, (isinEx.get(r.isin)||new Set()).add(r.exchange)); });
   const both = [...isinEx.values()].filter(s => s.size > 1).length;
-  const twinTip = 'Одна и та же облигация (по ISIN) торгуется и на KASE, и на AIX — в таблице это две строки.';
-  const twins = `<span class="twins">эмитентов ${issuers}${both ? `<br><span title="${twinTip}">уникальных ${isinEx.size}<br>на обеих биржах ${both}</span>` : ''}</span>`;
+  const twinTip = `${both} облигаций торгуются и на KASE, и на AIX: в таблице у каждой две строки. Разных бумаг — ${isinEx.size}.`;
+  const facts = `<div class="kfacts"><div><span>Эмитентов</span><b>${issuers}</b></div>${both ? `<div class="tip" title="${twinTip}"><span>На обеих биржах</span><b>${both}</b></div>` : ''}</div>`;
   document.getElementById('kpis').innerHTML = `
-    <div class="kpi">${kpiLabel('Показано бумаг','exchange')}<div class="value num">${rows.length}</div><div class="delta">${exItem('KASE')} · ${exItem('AIX')}${twins}</div></div>
+    <div class="kpi">${kpiLabel('Показано бумаг','exchange')}<div class="value num">${rows.length}</div><div class="delta">${exItem('KASE')} · ${exItem('AIX')}</div>${facts}</div>
     <div class="kpi curbreak">${kpiLabel('Разбивка по валютам','currency')}<div class="curlist">${kpiList('currency', DIM_ORDER.currency)}</div></div>
     <div class="kpi curbreak">${kpiLabel('Тип облигации','kind')}<div class="curlist two">${kpiList('kind', DIM_ORDER.kind)}</div></div>
     <div class="kpi curbreak">${kpiLabel('Срок до погашения','mat')}<div class="curlist two">${kpiList('mat', MAT_MAIN)}</div><div class="delta">${matHint}</div></div>
