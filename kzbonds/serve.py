@@ -3,22 +3,26 @@ The whole public service in one process: a background thread refreshes the
 data on schedule (kzbonds.scheduler) and this module hands out the page it
 builds.
 
-Only four addresses answer: "/" and "/index.html" return the page,
+These addresses answer: "/" and "/index.html" return the page,
 "/static/og-image.png" the link preview picture, "/healthz" returns "ok".
-Everything else is 404 - there is no file tree to browse.
+"/backup/snapshots" hands the stored snapshots to the daily backup job, and
+only with the right key (KZBONDS_BACKUP_KEY) in the X-Backup-Key header;
+without it, it is a 404 like any unknown address. Everything else is 404 -
+there is no file tree to browse.
 """
 
 from __future__ import annotations
 
 import gzip
+import hmac
 import logging
 import os
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
-from kzbonds import config, scheduler
+from kzbonds import config, db, scheduler
 
 logger = logging.getLogger("kzbonds.serve")
 
@@ -76,7 +80,8 @@ class Handler(BaseHTTPRequestHandler):
         self._respond(send_body=False)
 
     def _respond(self, send_body: bool) -> None:
-        path = urlsplit(self.path).path
+        url = urlsplit(self.path)
+        path = url.path
         if path == "/healthz":
             self._send(200, b"ok", "text/plain; charset=utf-8", send_body)
         elif path in ("/", "/index.html"):
@@ -84,6 +89,8 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/static/og-image.png":
             # Fetched by Telegram, LinkedIn and others for the link preview.
             self._send(200, OG_IMAGE_PATH.read_bytes(), "image/png", send_body, cache="public, max-age=86400")
+        elif path == "/backup/snapshots" and self._backup_key_ok():
+            self._send_backup(parse_qs(url.query).get("since", [""])[0], send_body)
         else:
             self._send(404, b"Not found", "text/plain; charset=utf-8", send_body)
 
@@ -98,6 +105,26 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._send(200, raw, "text/html; charset=utf-8", send_body)
 
+    def _backup_key_ok(self) -> bool:
+        given = self.headers.get("X-Backup-Key", "")
+        return bool(config.BACKUP_KEY) and hmac.compare_digest(given.encode(), config.BACKUP_KEY.encode())
+
+    def _send_backup(self, since: str, send_body: bool) -> None:
+        """Rows fetched after `since` as gzipped JSON lines, one row per line.
+        X-Rows and X-Last-Fetched-At tell the job what it got and where to
+        start next time."""
+        df = db.snapshots_since(since or None)
+        body = df.to_json(orient="records", lines=True, force_ascii=False) if not df.empty else ""
+        last = str(df["fetched_at"].iloc[-1]) if not df.empty else since
+        self._send(
+            200,
+            gzip.compress(body.encode("utf-8"), compresslevel=9),
+            "application/gzip",
+            send_body,
+            cache="no-store",
+            extra={"X-Rows": str(len(df)), "X-Last-Fetched-At": last},
+        )
+
     def _send(
         self,
         status: int,
@@ -106,6 +133,7 @@ class Handler(BaseHTTPRequestHandler):
         send_body: bool,
         encoding: str | None = None,
         cache: str = "no-cache",
+        extra: dict[str, str] | None = None,
     ) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
@@ -115,6 +143,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         if encoding:
             self.send_header("Content-Encoding", encoding)
+        for name, value in (extra or {}).items():
+            self.send_header(name, value)
         self.end_headers()
         if send_body:
             self.wfile.write(body)

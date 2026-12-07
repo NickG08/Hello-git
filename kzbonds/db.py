@@ -123,6 +123,38 @@ def load_history(ticker: str | None = None) -> pd.DataFrame:
         return pd.DataFrame()
 
 
+def snapshots_since(since: str | None) -> pd.DataFrame:
+    """Every stored row fetched after `since` (an ISO time as saved in
+    fetched_at), or all rows when it is empty - for the backup job. A run is
+    saved in one transaction and all its rows share one fetched_at, so a
+    run is never cut in half."""
+    engine = get_engine()
+    if not inspect(engine).has_table(TABLE):
+        return pd.DataFrame()
+    where = " WHERE fetched_at > :since" if since else ""
+    return pd.read_sql(
+        text(f"SELECT * FROM {TABLE}{where} ORDER BY fetched_at"),
+        engine,
+        params={"since": since} if since else {},
+    )
+
+
+def append_rows(engine, df: pd.DataFrame) -> int:
+    """Add backed-up rows to a database, skipping runs it already holds.
+    Returns the number of rows added."""
+    if df.empty:
+        return 0
+    if inspect(engine).has_table(TABLE):
+        with engine.connect() as conn:
+            have = {r[0] for r in conn.execute(text(f"SELECT DISTINCT run_id FROM {TABLE}"))}
+        df = df[~df["run_id"].isin(have)]
+        if df.empty:
+            return 0
+        _add_missing_columns(engine, df)
+    df.to_sql(TABLE, engine, if_exists="append", index=False)
+    return len(df)
+
+
 def list_runs() -> pd.DataFrame:
     engine = get_engine()
     try:

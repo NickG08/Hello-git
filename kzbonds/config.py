@@ -69,5 +69,10 @@ METRIKA_ID = os.getenv("KZBONDS_METRIKA_ID", "")
 # Public address of the site, used in the link preview tags (Open Graph).
 SITE_URL = os.getenv("KZBONDS_SITE_URL", "https://kazbonds-monitor.msk1.amvera.tech/")
 
+# Key for /backup/snapshots, the address the daily backup job downloads new
+# snapshots from (.github/workflows/db-backup.yml). Empty means the address is
+# closed. Set it in the hosting environment as a secret, never in the code.
+BACKUP_KEY = os.getenv("KZBONDS_BACKUP_KEY", "")
+
 # The page kzbonds.site builds and kzbonds.serve hands out.
 SITE_INDEX_PATH = DATA_DIR / "site" / "index.html"

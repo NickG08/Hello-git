@@ -1,0 +1,85 @@
+# Daily backup of the snapshot database, kept outside the hosting.
+#
+# On weekday evenings, after the last scheduled run (17:50 Astana), this job
+# asks the site for the snapshots saved since its previous visit and stores
+# them as one file on the `backup` branch: snapshots/<time of last run>.jsonl.gz.
+# The first visit, with nothing stored yet, takes every snapshot.
+# scripts/restore_backup.py rebuilds the database from these files.
+#
+# Needs the repository secret KZBONDS_BACKUP_KEY, equal to the variable of the
+# same name on the hosting (Amvera "Переменные", as a secret).
+#
+# GitHub runs scheduled jobs only from the default branch (main), so this
+# file has to be there; the job itself only uses curl and git.
+
+name: DB backup
+
+on:
+  schedule:
+    - cron: "37 14 * * 1-5" # 19:37 Astana, Mon-Fri
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Switch to the backup branch
+        run: |
+          if git ls-remote --exit-code --heads origin backup >/dev/null; then
+            git fetch --depth=1 origin backup
+            git checkout -B backup FETCH_HEAD
+          else
+            git checkout --orphan backup
+            git rm -rq --cached .
+            git clean -fdxq
+          fi
+
+      - name: Download new snapshots
+        id: fetch
+        env:
+          KEY: ${{ secrets.KZBONDS_BACKUP_KEY }}
+          URL: https://kazbonds-monitor.msk1.amvera.tech/backup/snapshots
+        run: |
+          if [ -z "$KEY" ]; then echo "Secret KZBONDS_BACKUP_KEY is not set"; exit 1; fi
+          since=$(cat last_fetched_at.txt 2>/dev/null || true)
+          # The site is down for a few minutes while the hosting rebuilds it:
+          # retry with long pauses.
+          curl -fsS --retry 5 --retry-delay 120 --max-time 600 \
+            -H "X-Backup-Key: $KEY" -G --data-urlencode "since=$since" \
+            -D headers.txt -o new.jsonl.gz "$URL"
+          rows=$(grep -i '^x-rows:' headers.txt | tail -1 | tr -d '\r' | cut -d' ' -f2)
+          last=$(grep -i '^x-last-fetched-at:' headers.txt | tail -1 | tr -d '\r' | cut -d' ' -f2-)
+          rm headers.txt
+          gzip -t new.jsonl.gz
+          echo "Rows since '${since:-the start}': $rows"
+          if [ "$rows" = "0" ]; then rm new.jsonl.gz; exit 0; fi
+          lines=$(gzip -dc new.jsonl.gz | wc -l)
+          if [ "$lines" != "$rows" ]; then echo "Got $lines lines, the site said $rows"; exit 1; fi
+          mkdir -p snapshots
+          name="snapshots/$(echo "$last" | cut -c1-16 | tr ':' '-').jsonl.gz"
+          mv new.jsonl.gz "$name"
+          echo "$last" > last_fetched_at.txt
+          echo "rows=$rows" >> "$GITHUB_OUTPUT"
+          echo "last=$last" >> "$GITHUB_OUTPUT"
+
+      - name: Save to the backup branch
+        if: steps.fetch.outputs.rows != ''
+        env:
+          ROWS: ${{ steps.fetch.outputs.rows }}
+          LAST: ${{ steps.fetch.outputs.last }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snapshots last_fetched_at.txt
+          git commit -qm "Backup: $ROWS rows up to $LAST"
+          git push -q origin backup
