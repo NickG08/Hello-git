@@ -1,6 +1,5 @@
 # The public service: refreshes the data on schedule and serves the page.
-# Amvera builds this file (see amvera.yaml). The older docker/Dockerfile runs
-# the Streamlit dashboard instead.
+# Amvera builds this file (see amvera.yaml); any other Docker hosting can too.
 FROM python:3.11-slim
 
 # pdftotext and tesseract read the bond prospectuses.

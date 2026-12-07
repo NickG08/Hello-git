@@ -1,5 +1,5 @@
-# What the public service needs (kzbonds.serve). The dashboard in app.py and
-# the development tools are in requirements.txt.
+# What the public service needs (kzbonds.serve). requirements.txt adds the
+# development tools.
 pandas>=2.0
 numpy
 scipy

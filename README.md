@@ -1,23 +1,32 @@
 # KZ Bond Monitor
 
-Портфолио-продукт на основе двух скраперов валютных облигаций: единая
-таблица KASE + AIX с YTM, дюрацией и флагом качества цены, автопайплайн
-сбора данных и аналитическая записка с выводом, пересчитываемым на каждом
-прогоне. Дашборд — Streamlit.
+Валютные облигации на KASE и AIX на одной странице: единая таблица с YTM,
+дюрацией, купонами и рейтингами, карточка каждой бумаги, автоматический сбор
+данных по расписанию торгового дня и «Записка» с топом доходностей.
+
+Сайт: https://kazbonds-monitor.msk1.amvera.tech/
 
 ## Архитектура
 
 ```
 kzbonds/
-  sources/kase.py    # сбор + расчёты KASE (адаптировано из KASE_bonds_v4.py)
-  sources/aix.py      # сбор + расчёты AIX (адаптировано из AIX API-скрапера)
-  normalize.py        # единая схема полей + флаг price_quality
+  sources/kase.py      # сбор + расчёты KASE
+  sources/aix.py       # сбор + расчёты AIX
+  normalize.py         # единая схема полей + флаг price_quality
   db.py                # хранение снапшотов (SQLite по умолчанию, через SQLAlchemy)
-  analysis.py          # генерация аналитической записки (markdown)
+  coupons.py           # графики купонов и сообщения о выплатах KASE
+  ratings.py           # кредитные рейтинги (данные — ratings.json)
+  prospectus.py        # недостающие условия выпусков KASE из проспектов
+  aix_docs.py          # то же для AIX
+  analysis.py          # «Записка» (markdown)
   pipeline.py          # оркестрация: fetch -> normalize -> save -> note
-app.py                 # Streamlit-дашборд
-scripts/run_pipeline.py  # CLI для cron/scheduler
-docker/                # Dockerfile, docker-compose, фоновый scheduler
+  site.py              # сборка страницы из site_template.html
+  scheduler.py         # прогоны по расписанию торгового дня
+  serve.py             # веб-сервер: страница, превью ссылки, адрес для резервной копии
+scripts/run_pipeline.py    # один прогон вручную
+scripts/restore_backup.py  # сборка базы из резервной копии
+Dockerfile, amvera.yaml    # контейнер сайта
+.github/workflows/db-backup.yml  # ежедневная резервная копия (работает из ветки main)
 ```
 
 Каждый прогон пайплайна пишет **новый снапшот** (не перезаписывает старый),
@@ -32,17 +41,14 @@ docker/                # Dockerfile, docker-compose, фоновый scheduler
 HTML-парсинг, кэш профиля, купон из текста), `ILLIQUID` (нет цены/сделок
 сегодня), `NO_PRICE`, `NO_YTM`, `CAPITALIZING` (капитализация купона,
 YTM не считается), `FLOATING` (плавающая ставка, ставка неизвестна).
-Набор полей и фильтров задумывался как незакреплённый — расширяйте
-`UNIFIED_COLUMNS` и словарь `_FLAG_TO_QUALITY` там же.
+Набор полей расширяется через `UNIFIED_COLUMNS` и словарь
+`_FLAG_TO_QUALITY` там же.
 
-### Аналитическая записка
+### «Записка»
 
-`kzbonds/analysis.py::generate_note` считает по последнему снапшоту
-(только бумаги с `price_quality == OK`) медианный YTM по валюте и корзине
-дюрации на каждой бирже и делает конкретный вывод — где расхождение в
-доходности между KASE и AIX больше всего при сопоставимом риске. Плюс
-топ-5 доходностей по валютам. Это стартовый ракурс анализа, не
-единственно возможный — логику легко заменить/дополнить.
+`kzbonds/analysis.py::generate_note` — топ доходностей по валютам среди бумаг,
+у которых YTM показан в таблице (сделка не старше 30 дней); бумаги, до
+погашения которых меньше 90 дней, в топ не идут.
 
 ## Быстрый старт (локально)
 
@@ -51,27 +57,34 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp env.example .env
 
-python scripts/run_pipeline.py     # первый сбор данных (1-3 минуты)
-streamlit run app.py               # дашборд на http://localhost:8501
+python scripts/run_pipeline.py                       # один сбор данных (несколько минут)
+python -m kzbonds.site --mode site --out site.html   # собрать страницу
+python -m kzbonds.serve                              # или весь сервис: расписание + страница (порт PORT, по умолчанию 80)
 ```
 
-Кнопка «Обновить сейчас» в дашборде запускает пайплайн вручную из UI.
+## Размещение
 
-## Запуск через Docker (рекомендуется для сервера/VPS, в т.ч. Yandex Cloud)
+Сайт работает на Amvera и собирается из ветки `site` по корневому `Dockerfile`.
+Подойдёт любой Docker-хостинг с постоянным диском (от 1 ГБ памяти):
+примонтировать диск в `/data`, открыть порт 80 (или задать `PORT`) и задать
+переменные `KZBONDS_METRIKA_ID`, `KZBONDS_SITE_URL` и `KZBONDS_BACKUP_KEY`.
+Без базы сервер сам соберёт данные при первом запуске; историю снапшотов
+переносят из резервной копии.
+
+### Резервная копия базы
+
+По будням вечером GitHub Actions (`.github/workflows/db-backup.yml`) забирает с
+сайта снапшоты, сохранённые после прошлого раза, и кладёт их файлом в ветку
+`backup` (`snapshots/*.jsonl.gz`). Адрес `/backup/snapshots` открыт только с
+ключом `KZBONDS_BACKUP_KEY`; тот же ключ — в секретах репозитория.
+
+Восстановить базу:
 
 ```bash
-cp env.example .env
-docker compose -f docker/docker-compose.yml up -d --build
+git fetch origin backup && git worktree add ../kzbonds-backup origin/backup
+python scripts/restore_backup.py --out data/kzbonds.db ../kzbonds-backup/snapshots/*.jsonl.gz
+# с базой, скачанной вручную: добавить --base путь/к/kzbonds.db
 ```
-
-Поднимает два сервиса на общем volume с SQLite-файлом:
-- `dashboard` — Streamlit на порту 8501
-- `scheduler` — фоновый цикл, обновляет данные каждые
-  `KZBONDS_PIPELINE_INTERVAL_HOURS` часов (по умолчанию 6)
-
-Подробности деплоя на Yandex Cloud (важно для доступности из России —
-без завязки на западные PaaS с неопределённой геодоступностью) —
-см. `docs/DEPLOY_YANDEX_CLOUD.md`.
 
 ## Тесты
 
@@ -79,24 +92,6 @@ docker compose -f docker/docker-compose.yml up -d --build
 pytest tests/ -q
 ```
 
-Юнит-тесты покрывают приоритет флагов качества (`test_normalize.py`) и
-корректность вывода аналитической записки (`test_analysis.py`). Сетевой
-слой (`sources/kase.py`, `sources/aix.py`) не мокается тестами — это
-живые скраперы сторонних API без официального SLA; проверяйте их
-реальным прогоном `python scripts/run_pipeline.py` перед релизом.
-
-## Известные ограничения / что дальше
-
-- **SQLite под конкурентной записью**: `scheduler` и кнопка «Обновить
-  сейчас» в дашборде могут одновременно писать в один файл — при частых
-  ручных обновлениях возможна кратковременная блокировка (SQLite сам
-  ретраит). При росте нагрузки — переключить `DB_URL` на Managed
-  PostgreSQL (код не меняется).
-- **AIX ISIN** пока не подтягивается (нет в текущем API-профиле) —
-  колонка `isin` для AIX пустая.
-- **Доступность kase.kz / market-backend.aixkz.com из России**: обе
-  биржи казахстанские, блокировок на текущий момент не выявлено, но
-  это внутренний недокументированный API AIX без SLA — при сбоях
-  проверяйте `docker logs` scheduler-сервиса в первую очередь.
-- Набор полей/фильтров в дашборде — стартовый (по договорённости), легко
-  расширяется через `normalize.UNIFIED_COLUMNS` + `app.py`.
+Сетевой слой (`sources/kase.py`, `sources/aix.py`) не мокается тестами — это
+живые скраперы сторонних API без официального SLA; проверяйте их реальным
+прогоном `python scripts/run_pipeline.py` перед релизом.

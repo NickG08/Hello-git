@@ -1,8 +1,8 @@
 """
 Orchestrates one full refresh: fetch KASE + AIX concurrently, normalize
 into the unified schema, persist a snapshot, regenerate the analytical
-note. This is what both the scheduler loop (docker/scheduler_loop.py) and
-the dashboard's "Обновить сейчас" button call.
+note. kzbonds.scheduler calls it at the scheduled times; scripts/run_pipeline.py
+runs it once by hand.
 """
 
 from __future__ import annotations

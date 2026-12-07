@@ -27,11 +27,6 @@ AIX_CACHE_DAYS = int(os.getenv("AIX_CACHE_DAYS", "7"))
 MAX_CONCURRENT_REQUESTS = int(os.getenv("KZBONDS_MAX_CONCURRENT_REQUESTS", "15"))
 REQUEST_TIMEOUT = int(os.getenv("KZBONDS_REQUEST_TIMEOUT", "20"))
 
-# How often the background scheduler (docker/scheduler_loop.py) refreshes
-# data, in hours. Both exchanges only reprice once per trading session, so
-# there is no point polling more often than this.
-PIPELINE_INTERVAL_HOURS = float(os.getenv("KZBONDS_PIPELINE_INTERVAL_HOURS", "6"))
-
 # A yield is only shown when the price behind it comes from a deal at most
 # this many days old. Measured on KASE: within 30 days an old price shifts
 # the yield by a few hundredths of a point (1.5 pp at worst); past 90 days
