@@ -76,8 +76,6 @@
   @media (max-width:560px){ .kpis{ grid-template-columns:1fr; } .kpi{ border-right:none; } .curlist{ max-width:none; } }
   .nodate{ border-bottom:1px dotted var(--faint); cursor:help; }
   .curlist.two{ grid-template-columns:repeat(2, max-content); }
-  .curlist.one{ grid-template-columns:max-content; }
-  .kpi-new .cur-item .pct{ display:none; }
   .curlist .cur-item{ display:flex; align-items:baseline; gap:7px; }
   .curlist .cur-item .code{ font-size:12.5px; font-weight:600; color:var(--muted); }
   .curlist .cur-item .cnt{ font-size:18px; font-weight:600; color:var(--ink); }
@@ -165,11 +163,12 @@
   .ts-note b{ color:var(--ink); }
   .ts-twin{ grid-column:1/-1; padding:9px 16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted); }
   .ts-twin .twin{ font:inherit; font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--accent); background:none; border:none; padding:0; cursor:pointer; text-decoration:underline; }
-  .kpi .kfacts{ margin-top:8px; padding-top:6px; border-top:1px solid var(--line); font-size:11.5px; }
+  .kpi .kfacts{ margin-top:6px; padding-top:5px; border-top:1px solid var(--line); font-size:11.5px; }
   .kpi .kfacts div{ display:flex; justify-content:space-between; gap:8px; line-height:1.55; }
   .kpi .kfacts span{ color:var(--muted); }
   .kpi .kfacts b{ font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--ink); }
   .kpi .kfacts .tip{ cursor:help; }
+  .newtag{ display:inline-block; margin-left:6px; padding:0 4px; border:1px solid var(--accent); border-radius:3px; color:var(--accent); font-family:inherit; font-size:10px; font-weight:600; line-height:15px; vertical-align:1px; cursor:help; }
   .est{ color:var(--warn); font-weight:600; cursor:help; }
   .rt{ display:inline-flex; align-items:baseline; gap:4px; margin-right:8px; }
   .rt:last-child{ margin-right:0; }
@@ -308,7 +307,7 @@ const NOTE_MD = __NOTE_JSON__;
 const EXCH_COLOR = {KASE:'var(--kase)', AIX:'var(--aix)'};
 
 let state = {
-  kpi: { exchange:new Set(), currency:new Set(), kind:new Set(), mat:new Set(), new:new Set() },
+  kpi: { exchange:new Set(), currency:new Set(), kind:new Set(), mat:new Set() },
   search: '',
   sortKey: 'last_trade_date', sortDir: -1,
   selected: null,
@@ -325,17 +324,20 @@ function matBucket(b){
   const y = d/365.25;
   return y<1 ? 'до 1 г.' : y<3 ? '1–3 г.' : y<5 ? '3–5 г.' : '5+ лет';
 }
-// New on the exchanges: days from the listing date (KASE: added to its trading lists,
-// AIX: issue date) to the snapshot day.
+// New on the exchange: listed (KASE: added to its trading lists; AIX: issued)
+// within NEW_DAYS of the snapshot day. Marked in the table next to the ticker.
 const SNAPSHOT_DAY = new Date('__GENERATED_ISO__'.slice(0, 10) + 'T00:00:00Z');
-const NEW_MAIN = ['до 30 дн.', '31–90 дн.'];
-function newBucket(b){
-  if(!b.listing_date || isNaN(SNAPSHOT_DAY)) return 'нет даты';
-  const days = Math.round((SNAPSHOT_DAY - new Date(b.listing_date + 'T00:00:00Z')) / 86400000);
-  return days <= 30 ? 'до 30 дн.' : days <= 90 ? '31–90 дн.' : 'раньше';
+const NEW_DAYS = 30;
+function isNew(b){
+  if(!b.listing_date || isNaN(SNAPSHOT_DAY)) return false;
+  return (SNAPSHOT_DAY - new Date(b.listing_date + 'T00:00:00Z')) / 86400000 <= NEW_DAYS;
 }
-const NEW_TIP = 'Бумаги, появившиеся на бирже за последние 90 дней. KASE — дата включения в торговые списки, AIX — дата выпуска. Старые еврооблигации, недавно включённые в списки KASE, тоже считаются новыми.';
-const DIM = { exchange:b=>b.exchange, currency:b=>b.currency, kind:b=>KIND_SHORT[b.bond_kind]||'н/д', mat:matBucket, new:newBucket };
+function newTag(b){
+  if(!isNew(b)) return '';
+  const when = b.exchange==='KASE' ? `В торговых списках KASE с ${fmtRDate(b.listing_date)}` : `Дата выпуска ${fmtRDate(b.listing_date)}`;
+  return `<span class="newtag" title="${when}">новая</span>`;
+}
+const DIM = { exchange:b=>b.exchange, currency:b=>b.currency, kind:b=>KIND_SHORT[b.bond_kind]||'н/д', mat:matBucket };
 function byCountDesc(fn){ const c={}; BONDS.forEach(b=>{const v=fn(b); c[v]=(c[v]||0)+1;}); return Object.keys(c).sort((a,b)=>c[b]-c[a]); }
 const DIM_ORDER = { exchange:['KASE','AIX'], currency:byCountDesc(DIM.currency), kind:byCountDesc(DIM.kind) };
 
@@ -394,13 +396,14 @@ function renderKpis(rows){
   rows.forEach(r => { if(r.isin) isinEx.set(r.isin, (isinEx.get(r.isin)||new Set()).add(r.exchange)); });
   const both = [...isinEx.values()].filter(s => s.size > 1).length;
   const twinTip = `${both} облигаций торгуются и на KASE, и на AIX: в таблице у каждой две строки. Разных бумаг — ${isinEx.size}.`;
-  const facts = `<div class="kfacts"><div><span>Эмитентов</span><b>${issuers}</b></div>${both ? `<div class="tip" title="${twinTip}"><span>На обеих биржах</span><b>${both}</b></div>` : ''}</div>`;
+  const facts = both ? `<div class="kfacts"><div class="tip" title="${twinTip}"><span>На обеих биржах</span><b>${both}</b></div></div>` : '';
   document.getElementById('kpis').innerHTML = `
     <div class="kpi">${kpiLabel('Показано бумаг','exchange')}<div class="value num">${rows.length}</div><div class="delta">${exItem('KASE')} · ${exItem('AIX')}</div>${facts}</div>
     <div class="kpi curbreak">${kpiLabel('Разбивка по валютам','currency')}<div class="curlist">${kpiList('currency', DIM_ORDER.currency)}</div></div>
     <div class="kpi curbreak">${kpiLabel('Тип облигации','kind')}<div class="curlist two">${kpiList('kind', DIM_ORDER.kind)}</div></div>
     <div class="kpi curbreak">${kpiLabel('Срок до погашения','mat')}<div class="curlist two">${kpiList('mat', MAT_MAIN)}</div><div class="delta">${matHint}</div></div>
-    <div class="kpi curbreak kpi-new" title="${NEW_TIP}">${kpiLabel('Новые','new')}<div class="curlist one">${kpiList('new', NEW_MAIN)}</div><div class="delta">за 90 дней: ${NEW_MAIN.reduce((n,v)=>n+(kpiCounts('new').c[v]||0),0)}</div></div>
+    <div class="kpi"><div class="label">Эмитентов</div><div class="value num">${issuers}</div><div class="delta">на ${rows.length} бумаг</div></div>
+    <div class="kpi kpi-empty"></div>
   `;
 }
 function onKpiActivate(e){
@@ -465,7 +468,7 @@ function renderTable(rows){
   tbody.innerHTML = sorted.map(b => {
     return `<tr data-ticker="${b.ticker}" onclick="selectBond('${b.ticker.replace(/'/g,"\\'")}')">` +
       `<td><span class="exch ${b.exchange.toLowerCase()}">${b.exchange}</span></td>` +
-      `<td class="ticker">${b.ticker}</td>` +
+      `<td class="ticker">${b.ticker}${newTag(b)}</td>` +
       `<td class="issuer">${b.issuer||'—'}</td><td>${b.currency}</td><td>${KIND_SHORT[b.bond_kind]||b.bond_kind||'—'}</td>` +
       `<td class="num">${fmtInt(b.face_value)}${lotNote(b)}</td><td class="num">${fmt(b.clean_price)}</td>` +
       `<td class="num">${fmt(b.coupon_rate)}</td><td class="num">${fmt(b.ytm)}</td>` +
@@ -713,7 +716,6 @@ const FILTER_GOALS = {
   mat: {name: 'Срок', prefix: 'filter_maturity_', values: {
     'до 1 г.': 'lt1', '1–3 г.': '1_3', '3–5 г.': '3_5', '5+ лет': '5plus',
     'бессрочные': 'perpetual', 'без даты': 'nodate'}},
-  new: {name: 'Новые', prefix: 'filter_new_', values: {'до 30 дн.': '30', '31–90 дн.': '90'}},
 };
 const TAB_GOALS = ['tab_table', 'tab_chart', 'tab_note'];
 // Columns people compare bonds by get a goal each; ticker, issuer and type go to sort_other.
@@ -799,14 +801,14 @@ window.addEventListener('pagehide', commitSearch);
 // clicks, or closing the page. Only combinations of two values or more are sent;
 // blocks and values always come in the same order, so the order of clicks does not matter.
 const COMBO_IDLE_MS = 5000;
-const COMBO_ORDER = ['exchange', 'currency', 'kind', 'mat', 'new'];
+const COMBO_ORDER = ['exchange', 'currency', 'kind', 'mat'];
 const MAT_ORDER = ['до 1 г.', '1–3 г.', '3–5 г.', '5+ лет', 'бессрочные', 'без даты'];
 let comboPending = false, comboTimer = null, lastCombo = '';
 
 function filtersText(){
   return COMBO_ORDER.filter(d => state.kpi[d].size).map(d => {
     const vals = [...state.kpi[d]];
-    const order = d === 'mat' ? MAT_ORDER : d === 'new' ? NEW_MAIN : null;
+    const order = d === 'mat' ? MAT_ORDER : null;
     vals.sort(order ? (a, b) => order.indexOf(a) - order.indexOf(b) : (a, b) => a.localeCompare(b, 'ru'));
     return FILTER_GOALS[d].name + ': ' + vals.join(', ');
   }).join(' · ');
