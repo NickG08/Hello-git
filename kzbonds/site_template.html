@@ -215,6 +215,26 @@
   .ts-rlist .ri.dim{ color:var(--faint); }
   .ts-rlist .ri b{ font-family:'JetBrains Mono',monospace; }
   @media (max-width:640px){ .ts-ratings table{ display:none; } .ts-rlist{ display:block; } }
+  /* Phone: the table scrolls sideways with the ticker column pinned on the left;
+     the cells of that column get a solid background so the scrolled columns pass under it. */
+  @media (max-width:640px){
+    .tabtools .searchbox{ min-width:0; }
+    #bond-table thead th{ z-index:2; padding:9px 8px; }
+    #bond-table tbody td{ padding:8px 8px; }
+    #bond-table thead th:nth-child(2), #bond-table td.ticker{ position:sticky; left:0; background:var(--surface); box-shadow:inset -1px 0 0 var(--line-strong); }
+    #bond-table td.ticker{ z-index:1; }
+    #bond-table thead th:nth-child(2){ z-index:3; }
+    #bond-table tbody tr:hover td.ticker{ background:var(--surface-2); }
+    #bond-table tbody tr.active td.ticker{ background:color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+    #bond-table tbody td.issuer{ min-width:150px; max-width:150px; font-size:12px; }
+  }
+  /* Narrow phone: the four groups of the bond card go one under the other. */
+  @media (max-width:380px){
+    .ts-groups{ grid-template-columns:1fr; padding-top:0; }
+    .ts-group, .ts-group:first-child{ border-left:none; border-top:1px solid var(--line); }
+    .ts-head{ padding-left:12px; padding-right:12px; }
+    .ts-group{ padding-left:12px; padding-right:12px; }
+  }
 
   .chartgrid{ display:grid; grid-template-columns:1.4fr 1fr; }
   @media (max-width:760px){ .chartgrid{ grid-template-columns:1fr; } }
