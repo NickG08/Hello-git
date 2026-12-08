@@ -562,9 +562,13 @@ function twinBlock(b){
   if(!twins.length) return '';
   const price = t => {
     if(t.clean_price===null) return 'цены нет';
+    // Without deals AIX shows its reference price. It is the placement price only
+    // where the yield at issue was counted (see _issue_yield in kzbonds/sources/aix.py).
+    if(!t.last_trade_date && t.exchange==='AIX')
+      return `${t.issue_yield!==null ? 'цена размещения' : 'справочная цена AIX'} ${fmt(t.clean_price)}, сделок не было`;
     let s = `цена ${fmt(t.clean_price)}`;
     if(t.last_trade_date) s += `, последняя сделка ${fmtRDate(t.last_trade_date)}` + (t.ytm!==null ? `, YTM ${fmt(t.ytm)}%` : '');
-    else s += t.exchange==='AIX' ? ' (цена размещения, сделок не было)' : ' (сделок не было)';
+    else s += ' (сделок не было)';
     return s;
   };
   // Hidden only by the search: the link puts the ISIN in the search, which shows both listings.
