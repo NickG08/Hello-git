@@ -47,14 +47,15 @@ ANALYSIS_NOTE_PATH = DATA_DIR / "latest_note.md"
 
 # When kzbonds.scheduler refreshes the data: these times, Monday to Friday,
 # in SCHEDULE_TZ (Astana time).
-#   10:45  KASE opens direct deals at 10:30; nothing trades before that.
-#   11:40  both exchanges hold their opening auction at 11:30, and KASE
-#          publishes in batches every 3-6 minutes.
+#   11:40  KASE holds its opening auction 11:20-11:30 and AIX opens at 11:30;
+#          KASE publishes in batches every 3-6 minutes. There used to be a
+#          10:45 run for KASE direct deals (allowed from 10:30), but over 17
+#          trading days (13.11-07.12.2026) it never caught a deal of the day.
 #   hourly through the session.
 #   17:30  AIX closes at 17:05 and updates its reference prices by 17:20.
 #   17:50  KASE closes at 17:30; its last changes arrived at 17:39 when measured.
 SCHEDULE_TZ = os.getenv("KZBONDS_SCHEDULE_TZ", "Asia/Almaty")
-SCHEDULE_TIMES = os.getenv("KZBONDS_SCHEDULE_TIMES", "10:45,11:40,12:45,13:45,14:45,15:45,16:45,17:30,17:50")
+SCHEDULE_TIMES = os.getenv("KZBONDS_SCHEDULE_TIMES", "11:40,12:45,13:45,14:45,15:45,16:45,17:30,17:50")
 
 # Yandex Metrika counter number for the public page. Empty means no analytics.
 # Set it in the hosting environment (Amvera "Переменные"); the artifact
