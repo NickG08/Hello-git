@@ -26,14 +26,24 @@ from sqlalchemy import create_engine
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from kzbonds import db  # noqa: E402
+from kzbonds import db, normalize  # noqa: E402
 
 
 def read_backup_file(path: Path) -> pd.DataFrame:
     if path.stat().st_size == 0:
         return pd.DataFrame()
-    # Keep every value as it was stored: no guessing of dates or types.
-    return pd.read_json(path, lines=True, compression="gzip", dtype=False)
+    # Keep every value as it was stored: no guessing of dates from text.
+    df = pd.read_json(path, lines=True, compression="gzip", dtype=False)
+    # But numbers must stay numbers. A column that is empty in this file (the
+    # turnover of snapshots saved before it existed) would otherwise come out
+    # as text, the new table would get a TEXT column, and later numbers would
+    # be stored in it as text.
+    for col in df.columns:
+        values = df[col].dropna()
+        is_number = values.map(lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)).all()
+        if col in normalize.NUMERIC_COLUMNS or (len(values) and is_number):
+            df[col] = pd.to_numeric(df[col], errors="coerce").astype("float64")
+    return df
 
 
 def restore(out: Path, files: list[Path], base: Path | None = None) -> int:

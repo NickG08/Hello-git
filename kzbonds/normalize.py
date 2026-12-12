@@ -78,6 +78,30 @@ UNIFIED_COLUMNS = [
     "price_quality_detail",
 ]
 
+# Number columns of the unified schema: coerced to floats here and when the
+# database is rebuilt from the backup (scripts/restore_backup.py).
+NUMERIC_COLUMNS = (
+    "face_value",
+    "clean_price",
+    "dirty_price",
+    "accrued_interest",
+    "coupon_rate",
+    "coupon_freq",
+    "ytm",
+    "ytm_calc",
+    "ytm_exchange_reported",
+    "ytm_total_return_reported",
+    "macaulay_duration",
+    "modified_duration",
+    "issue_volume",
+    "issue_yield",
+    "last_trade_value_usd",
+    "last_trade_value_kzt",
+    "last_trade_deals",
+    "days_to_maturity",
+    "price_age_days",
+)
+
 _FLAG_TO_QUALITY = {
     "no_price": ("NO_PRICE", "Нет котировки/цены по бумаге."),
     "ytm_calc_failed": (
@@ -227,27 +251,7 @@ def normalize(df: pd.DataFrame, as_of=None) -> pd.DataFrame:
     for col in UNIFIED_COLUMNS:
         if col not in df.columns:
             df[col] = None
-    for col in (
-        "face_value",
-        "clean_price",
-        "dirty_price",
-        "accrued_interest",
-        "coupon_rate",
-        "coupon_freq",
-        "ytm",
-        "ytm_calc",
-        "ytm_exchange_reported",
-        "ytm_total_return_reported",
-        "macaulay_duration",
-        "modified_duration",
-        "issue_volume",
-        "issue_yield",
-        "last_trade_value_usd",
-        "last_trade_value_kzt",
-        "last_trade_deals",
-        "days_to_maturity",
-        "price_age_days",
-    ):
+    for col in NUMERIC_COLUMNS:
         if col in df.columns:
             df[col] = pd.to_numeric(df[col], errors="coerce")
 

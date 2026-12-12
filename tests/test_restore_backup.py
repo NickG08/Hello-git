@@ -50,3 +50,20 @@ def test_files_alone_rebuild_the_database(tmp_path):
     day1 = _backup_file(tmp_path / "a.jsonl.gz", _rows("r1", "2026-12-07T12:50:00+00:00"))
     out = tmp_path / "kzbonds.db"
     assert restore_backup.restore(out, [day1]) == 2
+
+
+def test_numbers_stay_numbers_when_the_first_file_has_none_of_them(tmp_path):
+    import sqlite3
+
+    # Turnover is saved only since December: the first backup file has the column empty.
+    first = _backup_file(tmp_path / "a.jsonl.gz", _rows("r1", "2026-11-12T14:07:35+00:00", last_trade_value_usd=None))
+    later = _backup_file(tmp_path / "b.jsonl.gz", _rows("r2", "2026-12-09T12:50:29+00:00", last_trade_value_usd=151.61))
+    out = tmp_path / "kzbonds.db"
+    restore_backup.restore(out, [first, later])
+    con = sqlite3.connect(out)
+    types = dict(con.execute("SELECT name, type FROM pragma_table_info('bond_snapshots')").fetchall())
+    assert types["last_trade_value_usd"] == "FLOAT" and types["fetched_at"] == "TEXT"
+    stored = con.execute(
+        "SELECT DISTINCT typeof(last_trade_value_usd) FROM bond_snapshots WHERE run_id='r2'"
+    ).fetchall()
+    assert stored == [("real",)]
