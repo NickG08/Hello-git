@@ -58,6 +58,7 @@ def restore(out: Path, files: list[Path], base: Path | None = None) -> int:
         n = db.append_rows(engine, read_backup_file(path))
         print(f"{path.name}: {n} rows added")
         added += n
+    db.ensure_indexes(engine)
     engine.dispose()
     return added
 

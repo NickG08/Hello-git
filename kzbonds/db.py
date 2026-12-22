@@ -12,6 +12,8 @@ since everything goes through a SQLAlchemy engine.
 
 from __future__ import annotations
 
+import logging
+import time
 import uuid
 from datetime import UTC, datetime
 
@@ -22,14 +24,34 @@ from kzbonds import config
 
 TABLE = "bond_snapshots"
 
+logger = logging.getLogger(__name__)
+
 _engine = None
+
+# Lookups by time (the latest run, the backup's "saved after") and by run.
+# Without them each lookup reads the whole table, which keeps growing.
+_INDEXES = {
+    "ix_bond_snapshots_fetched_at": "fetched_at",
+    "ix_bond_snapshots_run_id": "run_id",
+}
 
 
 def get_engine():
     global _engine
     if _engine is None:
         _engine = create_engine(config.DB_URL)
+        ensure_indexes(_engine)
     return _engine
+
+
+def ensure_indexes(engine) -> None:
+    """Create the lookup indexes if the table exists and they do not yet.
+    Safe to call any number of times; it changes no data."""
+    if not inspect(engine).has_table(TABLE):
+        return
+    with engine.begin() as conn:
+        for name, column in _INDEXES.items():
+            conn.execute(text(f"CREATE INDEX IF NOT EXISTS {name} ON {TABLE} ({column})"))
 
 
 def save_snapshot(df: pd.DataFrame) -> str:
@@ -49,6 +71,7 @@ def save_snapshot(df: pd.DataFrame) -> str:
     engine = get_engine()
     _add_missing_columns(engine, out)
     out.to_sql(TABLE, engine, if_exists="append", index=False)
+    ensure_indexes(engine)  # the very first save creates the table
     return run_id
 
 
@@ -132,11 +155,18 @@ def snapshots_since(since: str | None) -> pd.DataFrame:
     if not inspect(engine).has_table(TABLE):
         return pd.DataFrame()
     where = " WHERE fetched_at > :since" if since else ""
-    return pd.read_sql(
+    started = time.monotonic()
+    df = pd.read_sql(
         text(f"SELECT * FROM {TABLE}{where} ORDER BY fetched_at"),
         engine,
         params={"since": since} if since else {},
     )
+    # Seen in the hosting logs: tells a slow server from a slow network when a
+    # backup download breaks off (it happened at ~51 s, 09.12-21.12.2026).
+    logger.info(
+        "Backup export: %d rows since %s read in %.2f s", len(df), since or "the start", time.monotonic() - started
+    )
+    return df
 
 
 def append_rows(engine, df: pd.DataFrame) -> int:
